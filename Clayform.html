@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clayform · Interactive design studio</title>
+<meta name="description" content="Teach a preference model your taste in ceramics, then shape and export a custom 3D vessel.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDIgNDIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIxYjE5IiBzdHJva2Utd2lkdGg9IjIuNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTE4IDIxIDIxKSI+PGVsbGlwc2UgY3g9IjIxIiBjeT0iMTIiIHJ4PSIxMiIgcnk9IjUuOSIvPjxlbGxpcHNlIGN4PSIyMSIgY3k9IjE3LjUiIHJ4PSIxNS4zIiByeT0iNy41Ii8+PGVsbGlwc2UgY3g9IjIxIiBjeT0iMjMuNSIgcng9IjE3LjIiIHJ5PSI4LjYiLz48ZWxsaXBzZSBjeD0iMjEiIGN5PSIyOSIgcng9IjE0IiByeT0iNy4yIi8+PC9nPjwvc3ZnPgo=" type="image/svg+xml">
+<style>*{box-sizing:border-box}
+:root{--ink:#191a18;--soft:#656663;--paper:#fafaf8;--line:#deded9;--a:#a54022;--serif:'Iowan Old Style','Times New Roman',Georgia,serif;color-scheme:light}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,a,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button,a{cursor:pointer;touch-action:manipulation}
+button{border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 12px;font-size:.94rem;font-weight:500;line-height:1.25;transition:background .16s,opacity .16s,transform .16s;border-radius:30px}
+button:disabled{opacity:.36;cursor:default}
+button:not(:disabled):active{transform:scale(.97)}
+button:hover:not(:disabled){background:#00000009}
+button:focus-visible,canvas:focus-visible,a:focus-visible{outline:3px solid #3e68cc;outline-offset:3px}
+i,svg{display:inline-flex;flex-shrink:0}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}
+header{border-bottom:1px solid #e6e6e1}
+.top,nav,.brand,.between,.actions,.meta,.dash,.rows,.swatches,.caption,.mini,.line,.notes{display:flex;align-items:center}
+.top{width:92%;max-width:1550px;margin:auto;height:78px;justify-content:space-between}
+.brand{font-size:1.625rem;letter-spacing:-1.35px;font-weight:600;gap:9px;text-decoration:none}
+.brand img{width:40px;height:40px}
+nav{gap:15px}
+.savedbtn,.outlined{border:1px solid #cccfc9;padding:11px 18px}
+#num{font-size:.84rem;background:#e8e8e3;border-radius:30px;min-width:21px;padding:2px 6px;font-weight:500}
+main{width:89%;max-width:1190px;margin:0 auto 34px}
+.intro{text-align:center;padding:clamp(28px,5.3vh,70px) 0 clamp(24px,4.2vh,54px)}
+h1{font:400 clamp(2.6rem,4.35vw,4.35rem)/1.07 var(--serif);letter-spacing:-.055em}
+.intro>p{color:var(--soft);margin-top:11px;font-size:1.075rem;letter-spacing:-.22px}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.tile{position:relative;overflow:hidden;border-radius:23px;background:radial-gradient(ellipse at 42% 52%,#f1f0ec77,transparent 71%),linear-gradient(164deg,#deddd9,#ebebe7 61%,#e6e5e1);isolation:isolate}
+.tile::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 42% 16% at 72% 74%,#bdbbb429,transparent)}
+.tile:has(.primary:hover){box-shadow:inset 0 0 0 1px #0001}
+.fav,.x{height:42px;width:42px;padding:0;border-radius:50%;background:#ffffffb8}
+.fav{position:absolute;right:21px;top:21px;z-index:2}
+.fav:hover:not(:disabled),.x:hover{background:#fff}
+.fav.on svg{fill:#b9482b;color:#b9482b}
+.key{position:absolute;left:25px;top:26px;font-size:.9rem;letter-spacing:.5px;font-weight:500;color:#575956;display:flex;align-items:center;gap:7px;pointer-events:none;z-index:1}
+.scene{height:clamp(285px,min(46vh,34vw),496px);margin:25px auto 0;position:relative}
+canvas{display:block;width:100%;height:100%;min-width:0;min-height:0;position:absolute;inset:0;cursor:grab;touch-action:pan-y}
+canvas:active{cursor:grabbing}
+.caption{position:relative;justify-content:space-between;gap:8px;padding:16px 30px 26px}
+.caption h2{font-size:1.62rem;font-weight:500;line-height:1.16;letter-spacing:-.95px}
+.meta{gap:8px;font-size:.91rem;color:#575956;margin-top:5px}
+.chip{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--color);box-shadow:inset 0 0 0 1px #0001}
+.primary{background:#1c1c1b;color:white;border:1px solid #1c1c1b;padding:13px 22px;gap:12px;min-height:48px}
+button.primary:hover:not(:disabled){background:#393936}
+.primary kbd{font:500 .82rem/1 Arial;border:1px solid #ffffff50;border-radius:6px;padding:4px 6px;color:#fafaf7}
+.actions{justify-content:center;gap:clamp(25px,5vw,65px);margin-top:27px}
+.actions>button{color:#33342e;min-width:100px}
+.progress{display:grid;gap:10px;text-align:center;min-width:225px}
+.progress>span{font-size:.9rem;font-weight:500;font-variant-numeric:tabular-nums}
+.dash{gap:5px}.dash span{height:5px;flex:1;background:#dedfda;border-radius:10px}
+.dash .done{background:#222622}
+.dash .next{background:#b24c2d}
+.notes{justify-content:center;color:#6b6b66;font-size:.875rem;gap:8px;margin:19px auto 0}
+.notes svg{width:18px}
+.live{display:flex;align-items:center;gap:8px;justify-content:center;margin:15px auto 0;font-size:.9rem;color:var(--soft)}
+.live svg{color:var(--a)}
+.live strong{font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#status{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#161716;color:white;border-radius:35px;font-size:.9rem;opacity:0;pointer-events:none;transition:all .22s;padding:12px 21px;z-index:4;max-width:90vw;text-align:center}
+#status.show{opacity:1;transform:translate(-50%,0)}
+dialog{background:var(--paper);color:var(--ink);padding:0;border:0;border-radius:24px;width:min(540px,94%);max-height:88dvh;box-shadow:0 30px 120px #0003}
+dialog::backdrop{background:#15141259;backdrop-filter:blur(4px)}
+#body{padding:27px 30px 32px}
+#body p,.editor p{color:var(--soft);font-size:1rem}
+.between{justify-content:space-between;gap:10px}
+.between h2,.editor h2{font:400 2.26rem/1.1 var(--serif);letter-spacing:-.04em}
+.x{background:#ebebe6;flex-shrink:0}
+#body>.between{margin-bottom:20px}
+#body h3,.editor h3{margin:20px 0 5px;font-size:1.03rem;font-weight:600;letter-spacing:-.25px}
+#body ul{list-style:none;padding:0;margin:20px 0}
+#body li{border-top:1px solid var(--line);padding:13px 0}
+#body li a{display:block;font-size:.94rem;text-underline-offset:3px}
+#body li small{color:var(--soft);font-size:.85rem}
+.sep{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+.line{gap:9px;flex-wrap:wrap}
+.rows{gap:8px;align-items:stretch}
+.rows button{flex:1}
+.mini{gap:15px;border-bottom:1px solid var(--line);padding:10px 0}
+.mini .thumb{width:82px;height:86px;background:#eeeee9;position:relative;border-radius:12px;flex-shrink:0}
+.mini .thumb canvas{pointer-events:none}
+.mini>div:nth-child(2){flex:1}
+.mini strong{font-size:1.05rem;font-weight:500}
+.mini .meta{margin:0}
+.titleRow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:.92rem;font-weight:500;margin:15px 0 7px}
+.titleRow span{color:var(--soft);font-size:.84rem;font-weight:400}
+.track{height:8px;border-radius:30px;background:#e5e5e1;position:relative}
+.track .bar{position:absolute;height:8px;border-radius:30px;background:#d9a596}
+.track .mean{position:absolute;top:-3px;height:14px;width:4px;background:#80351c;transform:translateX(-2px);border-radius:8px}
+.tag{color:var(--soft);font-size:.875rem;display:block;margin-bottom:4px}
+.muted{color:var(--soft)}
+.result{display:grid;grid-template-columns:1.13fr 1fr;gap:55px;max-width:1040px;margin:auto}
+.result .tile{display:flex;flex-direction:column;justify-content:center}
+.result .scene{width:100%;height:clamp(330px,49vh,540px)}
+.editor{padding:8px 0}
+.editor .titleRow{margin-top:12px}
+.editor h2{font-size:1.75rem}
+.swatches{gap:10px;margin:13px 0 18px}
+.swatches button{width:32px;height:32px;border-radius:50%;background:var(--color);border:1px solid #0001}
+.swatches button:hover:not(:disabled){background:var(--color);transform:scale(1.05)}
+.swatches button[aria-pressed=true]{outline:1.5px solid var(--ink);outline-offset:3px}
+input[type=range]{accent-color:#222;width:100%;display:block;cursor:pointer;margin:0;height:18px}
+input[type=range]:focus-visible{outline-offset:3px}
+.editor .primary{padding:12px 17px}
+@media(min-width:1450px){main{max-width:1280px}}
+@media(max-height:790px) and (min-width:801px){
+ .top{height:66px}.intro{padding:24px 0}.intro h1{font-size:3.1rem}.scene{height:clamp(250px,43vh,348px)}.actions{margin-top:18px}.caption{padding:12px 26px 21px}.notes,.live{margin-top:13px}
+}
+@media(max-width:950px){
+ main{width:94%}.gallery{gap:15px}.caption{padding:14px 18px 20px}.caption h2{font-size:1.3rem}.caption .primary{padding:11px 16px}.key{left:18px}.fav{right:15px;top:15px}
+ .result{gap:23px}nav{gap:5px}.notes{font-size:.84rem}
+}
+@media(max-width:680px){
+ .top{height:66px;width:93%}.brand{font-size:1.31rem;gap:5px;letter-spacing:-.9px}.brand img{width:32px;height:32px}nav{gap:2px}
+ nav button{gap:4px;padding:10px 9px}nav button span{display:none}.savedbtn{padding:8px 10px}
+ main{width:94%;margin-bottom:18px}.intro{padding:34px 0 25px}.intro h1{font-size:clamp(1.8rem,8.5vw,2.95rem);letter-spacing:-.052em}
+ .intro>p{font-size:1rem;max-width:330px;margin:12px auto 0;text-wrap:balance}
+ .gallery{gap:9px}.tile{border-radius:16px}
+ .scene{margin-top:40px;height:clamp(164px,54vw,302px)}
+ .fav{width:35px;height:35px;top:10px;right:10px}.fav svg{width:18px}.key{left:13px;top:17px;font-size:.82rem}
+ .caption{padding:10px 13px 14px;align-items:stretch;flex-direction:column;gap:14px}
+ .caption .primary{width:100%;min-height:42px;gap:5px;padding:10px;font-size:.91rem}.primary kbd{border:0;font:inherit;padding:0}
+ .caption h2{font-size:1.2rem;letter-spacing:-.5px}.meta{font-size:.82rem;gap:6px}
+ .actions{gap:8px;margin-top:25px;justify-content:space-between}.actions>button{min-width:auto;font-size:.87rem;gap:6px;padding:10px 7px}
+ .progress{min-width:0;width:40%;gap:8px}.progress>span{font-size:.84rem}
+ .actions svg{width:18px}.dash{gap:3px}.dash span{height:4px}.notes,.live{font-size:.85rem;text-align:center}
+ .live{flex-wrap:wrap;gap:5px}.live strong{display:none}
+ .between h2{font-size:1.95rem}.between{gap:6px}
+ .result{display:block}.result .tile{margin-bottom:20px}.result .scene{height:290px}.result .caption{padding:12px 22px 18px}
+ .result .caption .primary{width:auto}.editor{padding:0 5px}
+ #body{padding:22px 20px}.mini{gap:7px}.mini .thumb{width:61px;height:70px}
+ .mini button{font-size:.86rem;padding:9px}.mini strong{font-size:.92rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ .swap{animation:appear .38s cubic-bezier(.07,.53,.26,1)}
+ @keyframes appear{from{opacity:.1;transform:translateY(7px)}to{opacity:1;transform:none}}
+}
+.focus{gap:7px;margin-top:12px}
+.focus button{font-size:.875rem;padding:9px 14px}
+@media(min-width:950px) and (min-height:791px){.intro{padding-top:4.5vh;padding-bottom:3.5vh}.scene{height:min(44.5vh,34vw,496px)}}
+@media(max-width:425px){.mini .thumb{width:46px;height:60px}.mini button{font-size:.81rem;padding:8px}.mini .meta{font-size:.77rem;gap:4px}.mini .chip{display:none}.mini{font-size:.87rem}.intro>p{max-width:320px}}
+</style>
+
+</head><body>
+<header><div class="top">
+<a class="brand" href="./Clayform.html" aria-label="Clayform home"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDIgNDIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIxYjE5IiBzdHJva2Utd2lkdGg9IjIuNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTE4IDIxIDIxKSI+PGVsbGlwc2UgY3g9IjIxIiBjeT0iMTIiIHJ4PSIxMiIgcnk9IjUuOSIvPjxlbGxpcHNlIGN4PSIyMSIgY3k9IjE3LjUiIHJ4PSIxNS4zIiByeT0iNy41Ii8+PGVsbGlwc2UgY3g9IjIxIiBjeT0iMjMuNSIgcng9IjE3LjIiIHJ5PSI4LjYiLz48ZWxsaXBzZSBjeD0iMjEiIGN5PSIyOSIgcng9IjE0IiByeT0iNy4yIi8+PC9nPjwvc3ZnPgo=">Clayform</a>
+<nav><button data-do="help" aria-label="How it works"><i data-i="book"></i><span>How it works</span></button><button data-do="model" aria-label="Model"><i data-i="wave"></i><span>Model</span></button><button class="savedbtn" data-do="saved" aria-label="Saved forms"><i data-i="heart"></i><span>Saved</span><b id="num">0</b></button></nav>
+</div></header>
+<main id="stage"></main><div id="status" role="status" aria-live="polite"></div>
+<dialog id="panel" aria-labelledby="modalName"><div id="body"></div></dialog>
+<script>
+/* Bayesian inference on a finite set of possible tastes, shared with Node. */
+(function(root){
+'use strict'
+const axes=['Proportion','Shoulder','Opening','Fluting','Twist']
+const ends=[['Wide','Tall'],['Low','High'],['Narrow','Open'],['Soft','Fine'],['Straight','Spiral']]
+const colors=[['Terracotta',[192,79,41]],['Cobalt',[34,60,150]],['Jade',[45,112,97]],['Chalk',[216,205,185]],['Charcoal',[61,57,58]],['Saffron',[210,139,36]]]
+const first=[[.38,.29,.26,.43,.85,0],[.64,.73,.60,.85,.08,1]]
+function rng(s){return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+function randomForm(rand){return [rand(),rand(),rand(),rand(),rand(),Math.floor(rand()*6)]}
+function makePrior(n=720,seed=1828){
+ const rand=rng(seed)
+ return Array.from({length:n},(_,i)=>{const x=randomForm(rand);x[5]=i%6;return x})
+}
+const importance=[1.35,.8,.9,.7,1.05]
+function utility(target,form){
+ let u=target[5]===form[5]?.66:0
+ for(let k=0;k<5;k++)u-=importance[k]*(target[k]-form[k])**2
+ return u
+}
+function chance(target,a,b){return 1/(1+Math.exp(3.2*(utility(target,b)-utility(target,a))))}
+function entropy(p){return p<=0||p>=1?0:-p*Math.log2(p)-(1-p)*Math.log2(1-p)}
+class Model{
+ constructor(prior=makePrior()){
+  this.prior=prior
+  this.w=new Float64Array(prior.length).fill(1/prior.length)
+ }
+ vote(a,b){
+  let total=0
+  for(let i=0;i<this.w.length;i++)total+=this.w[i]*=chance(this.prior[i],a,b)
+  for(let i=0;i<this.w.length;i++)this.w[i]/=total
+  return this
+ }
+ info([a,b]){
+  let p=0,inner=0
+  for(let i=0;i<this.w.length;i++){
+   const q=chance(this.prior[i],a,b)
+   p+=this.w[i]*q;inner+=this.w[i]*entropy(q)
+  }
+  return {p,bits:Math.max(0,entropy(p)-inner)}
+ }
+ summary(){
+  const mu=[0,0,0,0,0],second=mu.slice(),mass=colors.map(()=>0)
+  this.prior.forEach((v,i)=>{
+   const w=this.w[i];mass[v[5]]+=w
+   for(let j=0;j<5;j++){mu[j]+=w*v[j];second[j]+=w*v[j]**2}
+  })
+  const sd=mu.map((m,i)=>Math.sqrt(Math.max(0,second[i]-m*m)))
+  return {form:[...mu,mass.indexOf(Math.max(...mass))],mass,sd}
+ }
+ draw(rand){
+  let t=rand()
+  for(let i=0;i<this.w.length;i++){t-=this.w[i];if(t<=0)return this.prior[i].slice()}
+  return this.prior.at(-1).slice()
+ }
+ next(seed,count=64){
+  const rand=rng(seed), favourite=this.summary().form
+  let best,score=-Infinity
+  for(let i=0;i<count;i++){
+   const a=this.draw(rand),b=this.draw(rand)
+   if(i%4===0)a[5]=b[5]=favourite[5]
+   if(i%4===1){
+    const j=Math.floor(rand()*5)
+    for(let k=0;k<6;k++)if(k!==j)a[k]=b[k]=favourite[k]
+    a[j]=.04;b[j]=.96
+   }
+   if(i%4===2){a[5]=favourite[5];b[5]=(a[5]+1+Math.floor(rand()*5))%6}
+   const pair=rand()<.5?[a,b]:[b,a]
+   const {bits}=this.info(pair)
+   if(bits>score){best=pair;score=bits}
+  }
+  return best
+ }
+}
+// Let the person isolate a single feature instead of answering a mixed question.
+function isolate(model,axis,seed){
+ const a=model.summary().form.slice(),b=a.slice(),rand=rng(seed)
+ if(!Number.isInteger(axis)||axis<0||axis>5)throw new RangeError("Unknown axis")
+ if(axis===5)b[5]=(a[5]+1+Math.floor(rand()*5))%6
+ else {a[axis]=.07;b[axis]=.93}
+ return rand()<.5?[a,b]:[b,a]
+}
+function fit(log){
+ const m=new Model()
+ for(const t of log)if(t.vote!==null)m.vote(t.pair[t.vote],t.pair[1-t.vote])
+ return m
+}
+const api={Model,isolate,axes,ends,colors,first,randomForm,utility,makePrior,fit,rng,chance}
+if(typeof module!=='undefined')module.exports=api
+else root.Clay=api
+})(globalThis)
+
+</script>
+<script>
+/* A fluted surface of revolution. The viewer and OBJ share a single geometry. */
+(function(root){
+'use strict'
+const clamp=(v,l=0,h=1)=>Math.min(h,Math.max(l,v))
+const tau=Math.PI*2
+function geometry(form,quick=false){
+ const [shape,shoulder,opening,frequency,spin]=form
+ const n=quick?144:320, steps=quick?30:64
+ const height=1.68+1.93*shape
+ const belly=.27+.36*shoulder,neck=.19+.56*opening,base=.38+.21*shoulder
+ const ribs=12+Math.round(30*frequency),groove=1.26/ribs
+ const rings=[[base,0,0,.62]]
+ const bez=(p,q,r,s,t)=>((1-t)**3*p+3*t*(1-t)**2*q+3*t*t*(1-t)*r+t*t*t*s)
+ function curve(a,b,c,d,num){
+  for(let j=1;j<=num;j++){
+   let t=j/num,r=bez(a[0],b[0],c[0],d[0],t),y=bez(a[1],b[1],c[1],d[1],t)
+   rings.push([r,y,clamp(y*14)*clamp((1-y)*9),.76+.24*clamp(y*6)])
+  }
+ }
+ const p=[base,0],q=[1,belly],r=[neck,.922]
+ curve(p,[base+.09,0],[1,.54*belly],q,steps)
+ curve(q,[1,belly+(.925-belly)*.55],[neck,.70+.16*shoulder],r,steps)
+ curve(r,[neck,.956],[neck+.012,.98],[neck+.012,.991],10)
+ const outer=rings.length, lip=neck+.012,wall=.055
+ for(let j=1;j<=8;j++)rings.push([lip+wall*.5*(Math.cos(j*Math.PI/8)-1),.991+.009*Math.sin(j*Math.PI/8),0,.99-.03*j])
+ for(let j=outer-2;j>=0;j--){
+  const [radius,y,f]=rings[j]
+  if(y<=.038)break
+  rings.push([radius-wall,y,f*clamp((y-.04)*25),.09+.66*Math.exp(-9*(1-y))])
+ }
+ rings.push([base-.028,.036,0,.1])
+ const count=rings.length*n
+ const pos=new Float32Array(count*3),norm=new Float32Array(count*3),shade=new Float32Array(count)
+ const idx=(i,j)=>i*n+(j+n)%n
+ for(let i=0;i<rings.length;i++){
+  const [rad,y,f,ao]=rings[i]
+  for(let j=0;j<n;j++){
+   const k=i*n+j,theta=tau*j/n,phase=(theta-spin*1.35*(y-.15))*ribs
+   const c=Math.cos(phase),R=rad*(1+groove*f*(c-.22*Math.cos(phase*2)))
+   pos[k*3]=R*Math.sin(theta);pos[k*3+1]=y*height;pos[k*3+2]=R*Math.cos(theta)
+   shade[k]=ao*(1-f*.30*((1-c)*.5)**3)
+  }
+ }
+ // Finite differences across neighbouring rings and the seam.
+ for(let i=0;i<rings.length;i++)for(let j=0;j<n;j++){
+  const k=idx(i,j)*3,l=idx(i,j-1)*3,r=idx(i,j+1)*3
+  const b=idx(Math.max(0,i-1),j)*3,t=idx(Math.min(rings.length-1,i+1),j)*3
+  const ax=pos[r]-pos[l],ay=pos[r+1]-pos[l+1],az=pos[r+2]-pos[l+2]
+  const bx=pos[t]-pos[b],by=pos[t+1]-pos[b+1],bz=pos[t+2]-pos[b+2]
+  const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx
+  const inv=1/Math.sqrt(nx*nx+ny*ny+nz*nz||1)
+  norm[k]=nx*inv;norm[k+1]=ny*inv;norm[k+2]=nz*inv
+ }
+ return {n,count,pos,norm,shade,height,base}
+}
+function obj(form){
+ const {n,count,pos,height}=geometry(form)
+ let lines=['# Clayform | Y up, nominal height 180 mm','o Clayform']
+ const scale=180/height
+ for(let i=0;i<count*3;i+=3)lines.push('v '+(scale*pos[i]).toFixed(4)+' '+(scale*pos[i+1]).toFixed(4)+' '+(scale*pos[i+2]).toFixed(4))
+ lines.push('v 0 0 0','v 0 6.48 0')
+ for(let k=0;k<count-n;k++){
+  const a=k+1,b=k%n===n-1?a+1-n:a+1
+  lines.push('f '+a+' '+b+' '+(a+n),'f '+b+' '+(b+n)+' '+(a+n))
+ }
+ for(let j=0;j<n;j++){
+  let a=j+1,b=(j+1)%n+1
+  lines.push('f '+(count+1)+' '+b+' '+a,'f '+(count+2)+' '+(a+count-n)+' '+(b+count-n))
+ }
+ return lines.join('\n')+'\n'
+}
+function raster(ctx,mesh,baseRGB,yaw,pitch){
+ const {n,count,pos,norm,shade,height,base}=mesh
+ const w=ctx.canvas.width,h=ctx.canvas.height,length=w*h
+ const pix=ctx.createImageData(w,h),data=pix.data,depth=new Float32Array(length).fill(-1000)
+ const sx=new Float32Array(count),sy=new Float32Array(count),sz=new Float32Array(count)
+ const light=new Float32Array(count),shine=new Float32Array(count)
+ const cos=Math.cos(yaw),sin=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch)
+ const zoom=Math.min(.422*w,.91*h/(height*cp+sp*1.45)),floor=h*.953-base*sp*zoom
+ for(let k=0;k<count;k++){
+  const i=k*3,x=pos[i]*cos+pos[i+2]*sin,z=pos[i+2]*cos-pos[i]*sin,y=pos[i+1]
+  sx[k]=w*.5+x*zoom;sy[k]=floor-(y*cp-z*sp)*zoom;sz[k]=z*cp+y*sp
+  const nx=norm[i]*cos+norm[i+2]*sin, ny=norm[i+1],nz=norm[i+2]*cos-norm[i]*sin
+  const d=-nx*.63+ny*.70+nz*.34
+  const diffuse=(Math.sqrt(d*d+.05)+d)*.5, bounce=clamp(nx*.9-ny*.3)*.10
+  light[k]=(.48+diffuse*.68+bounce+ny*.065-nx*.105+clamp(nz)*.075)*shade[k]
+  const dot=clamp(-nx*.434+ny*.548+nz*.715),rim=clamp(.83*nx+.48*ny-.3*nz)
+  shine[k]=shade[k]*(25*dot**9+12*dot**38+40*rim**5+clamp(-nx*.75+ny*.6-nz*.6)**7*36)
+ }
+ const [red,green,blue]=baseRGB
+ function tri(a,b,c){
+  const x0=sx[a],y0=sy[a],dx1=sx[b]-x0,dy1=sy[b]-y0,dx2=sx[c]-x0,dy2=sy[c]-y0
+  const det=dx1*dy2-dx2*dy1
+  if(det>=-1e-8)return
+  const xmin=Math.max(0,Math.ceil(Math.min(x0,sx[b],sx[c]))),xmax=Math.min(w-1,Math.floor(Math.max(x0,sx[b],sx[c])))
+  const ymin=Math.max(0,Math.ceil(Math.min(y0,sy[b],sy[c]))),ymax=Math.min(h-1,Math.floor(Math.max(y0,sy[b],sy[c])))
+  for(let y=ymin;y<=ymax;y++)for(let x=xmin;x<=xmax;x++){
+   const u=((x-x0)*dy2-(y-y0)*dx2)/det
+   if(u<-.00001||u>1.00001)continue
+   const v=((y-y0)*dx1-(x-x0)*dy1)/det,t=1-u-v
+   if(v<-.00001||t<-.00001)continue
+   const k=y*w+x,z=sz[a]*t+sz[b]*u+sz[c]*v
+   if(z<=depth[k])continue
+   depth[k]=z
+   let hash=Math.imul(k+7,374761393);hash=Math.imul(hash^(hash>>>13),1274126177)
+   const noise=((hash>>>12)/1048576-.5),m=light[a]*t+light[b]*u+light[c]*v
+   const spec=shine[a]*t+shine[b]*u+shine[c]*v+noise*17+(noise<-.478?-24:0)
+   data[k*4]=red*m+spec;data[k*4+1]=green*m+spec;data[k*4+2]=blue*m+spec;data[k*4+3]=255
+  }
+ }
+ for(let a=0;a<count-n;a++){
+  const b=(a+1)%n?a+1:a+1-n
+  tri(a,b,a+n);tri(b,b+n,a+n)
+ }
+ for(let j=1;j<n-1;j++)tri(count-n,count-n+j,count-n+j+1)
+ const temp=document.createElement('canvas')
+ temp.width=w;temp.height=h;temp.getContext('2d').putImageData(pix,0,0)
+ function shadow(x,y,rx,ry,alpha){
+  ctx.save();ctx.translate(x,y);ctx.scale(rx,ry)
+  let grad=ctx.createRadialGradient(0,0,0,0,0,1)
+  grad.addColorStop(0,'rgba(39,31,25,'+alpha+')');grad.addColorStop(.52,'rgba(44,34,21,'+(alpha*.48)+')');grad.addColorStop(1,'rgba(35,25,22,0)')
+  ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ }
+ ctx.clearRect(0,0,w,h)
+ shadow(w*.5+.52*zoom,floor-zoom*.07,1.56*zoom,.26*zoom,.19)
+ shadow(w*.5+.05*zoom,floor,1.03*zoom,.198*zoom,.36)
+ shadow(w*.5,floor+.003*zoom,base*1.34*zoom,(base*sp+.04)*zoom,.79)
+ ctx.drawImage(temp,0,0)
+}
+function mount(canvas,form){
+ let yaw=.04,pitch=.178,start=null,frame=0,turned=false
+ const ctx=canvas.getContext('2d')
+ let fine,coarse,visible=true
+ function draw(fast=false){
+  if(!visible)return
+  const box=canvas.getBoundingClientRect()
+  if(!box.width||!box.height)return
+  fast=fast||box.width<110;const dpr=fast?.92:Math.min(2.4,Math.max(1.7,devicePixelRatio))
+  const width=Math.min(fast?400:1050,Math.round(box.width*dpr)),height=Math.round(width*box.height/box.width)
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+  const geom=fast?(coarse??=geometry(form,true)):(fine??=geometry(form))
+  raster(ctx,geom,Clay.colors[form[5]][1],yaw,pitch)
+ }
+ function update(fast=false){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>draw(fast))}
+ function change(value,fast=false){form=value;fine=coarse=null;update(fast)}
+ canvas.onpointerdown=e=>{
+  if(e.button!==0)return
+  start=[e.clientX,e.clientY,yaw,pitch];turned=false;canvas.setPointerCapture(e.pointerId)
+ }
+ canvas.onpointermove=e=>{
+  if(!start)return
+  const dx=e.clientX-start[0],dy=e.clientY-start[1]
+  if(Math.abs(dx)+Math.abs(dy)>4)turned=true
+  if(turned){yaw=start[2]+dx*.012;pitch=clamp(start[3]-dy*.003,.05,.52);update(true)}
+ }
+ canvas.onlostpointercapture=()=>{start=null;update()}
+ canvas.onkeydown=e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();yaw+=e.key==='ArrowLeft'?-.13:.13;update()}
+ }
+ const obs=new ResizeObserver(()=>update());obs.observe(canvas)
+ return {change,moved(){return turned},release(){visible=false;cancelAnimationFrame(frame);obs.disconnect();fine=coarse=null}}
+}
+const api={geometry,obj,mount}
+if(typeof module!=='undefined')module.exports=api
+else root.Pottery=api
+})(globalThis)
+
+</script>
+<script>
+'use strict'
+const $=s=>document.querySelector(s)
+const icons={
+ heart:'M20.5 5.5C18 3 14.3 3.5 12 6.4 9.7 3.5 6 3 3.5 5.5 0 9 2.4 14 12 21c9.6-7 12-12 8.5-15.5Z',
+ book:'M12 6C9 4 5 4 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3 0-7 0-10 2v14',
+ wave:'M3 11v3m4.5-8v13M12 2v20m4.5-16v12M21 9v6',
+ undo:'M9 5 3 11l6 6M4 11h10q7 0 7 8',
+ skip:'M5 5v14l11-7zM20 5v14',
+ close:'M5 5l14 14m0-14L5 19',
+ rotate:'M2 12c0-6 20-6 20 0s-20 6-20 0M12 2v4m0 12v4',
+ trash:'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7',
+ save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+ reset:'M4 4v6h6M4 10a8.6 8.6 0 1 1 1 7',
+ cube:'M12 2 2.5 7v10l9.5 5 9.5-5V7L12 2zm0 20V12l9.5-5M12 12 2.5 7'
+}
+function icon(k){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'}
+document.querySelectorAll('i[data-i]').forEach(n=>n.innerHTML=icon(n.dataset.i))
+const {axes,ends,colors}=Clay
+const panel=$('#panel'),stage=$('#stage')
+const shade=i=>'rgb('+colors[i][1].join(',')+')'
+const eq=(a,b)=>a.join()===b.join()
+const letter=i=>'AB'[i]
+const key='clayform.session.2'
+let local=true,views=[],thumbs=[],timer,model,pair,mode,edited,progress,trial
+function fresh(){return {log:[],focus:null,seed:Math.floor(Math.random()*4294967296),test:null,custom:null,saved:[]}}
+let S=fresh()
+try{const old=JSON.parse(localStorage.getItem(key));if(old&&Array.isArray(old.log))S=old}catch{local=false}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(S))}catch{local=false}
+ $('#num').textContent=S.saved.length
+}
+function note(message){
+ $('#status').textContent=message;$('#status').classList.add('show')
+ clearTimeout(timer);timer=setTimeout(()=>$('#status').classList.remove('show'),2100)
+}
+function popup(title,html){
+ thumbs.forEach(v=>v.release());thumbs=[]
+ $('#body').innerHTML='<div class="between"><h2 id="modalName">'+title+'</h2><button class="x" data-do="close" aria-label="Close">'+icon('close')+'</button></div>'+html
+ if(!panel.open)panel.showModal()
+ panel.scrollTop=0;$('.x').focus()
+}
+panel.onclose=()=>{thumbs.forEach(t=>t.release());thumbs=[]}
+panel.addEventListener('click',e=>{if(e.target===panel)panel.close()})
+function download(name,data,type){
+ const url=URL.createObjectURL(new Blob([data],{type}))
+ const a=document.createElement('a');a.href=url;a.download=name
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000)
+}
+function title(f){
+ const family=f[0]<.3?0:f[0]>.69?2:1,kind=f[4]>.58?2:f[1]>.5?1:0
+ return [['Pebble','Cove','Dune'],['Petal','Reed','Sola'],['Lumen','Column','Spire']][family][kind]
+}
+function meta(f){return '<div class="meta"><span class="chip" style="--color:'+shade(f[5])+'"></span>'+colors[f[5]][0]+'</div>'}
+function savedIndex(f){return S.saved.findIndex(v=>eq(v,f))}
+function syncHearts(){
+ document.querySelectorAll('.fav').forEach(b=>{
+  const n=+b.dataset.n,on=savedIndex(pair[n])>=0
+  b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on)
+  b.setAttribute('aria-label',(on?'Unsave ':'Save ')+title(pair[n])+' '+letter(n))
+ })
+}
+function tile(f,i){
+ const end=mode==='edit'
+ return '<section class="tile"><div class="key">'+icon('cube')+'</div><button class="fav" data-do="fav" data-n="'+i+'">'+icon('heart')+'</button>'+
+ '<div class="scene"><canvas tabindex="0" aria-label="'+title(f)+' in '+colors[f[5]][0]+'. Drag or use left and right keys to rotate."></canvas></div>'+
+ '<div class="caption"><div class="name"><h2>'+title(f)+'</h2>'+meta(f)+'</div>'+
+ (end?'<button class="primary" data-do="obj">'+icon('save')+'Export OBJ</button>':'<button class="primary" data-do="vote" data-n="'+i+'" aria-label="Choose '+letter(i)+'">Choose <kbd>'+letter(i)+'</kbd></button>')+'</div></section>'
+}
+function intro(h,p){return '<div class="intro"><h1>'+h+'</h1><p>'+p+'</p></div>'}
+function stepSeed(){return (S.seed+Math.imul(S.log.length,1013904223))>>>0}
+function render(){
+ views.forEach(v=>v.release());views=[]
+ model=Clay.fit(S.log)
+ progress=S.log.filter(t=>t.vote!==null).length
+ const proposal=model.summary().form
+ mode=progress<8?'teach':S.test===null?'check':'edit'
+ if(mode==='teach')pair=S.focus!=null?Clay.isolate(model,S.focus,stepSeed()):S.log.length===0?Clay.first:model.next(stepSeed())
+ if(mode==='check'){
+  const r=Clay.rng(S.seed^9217613),foil=Clay.randomForm(r)
+  foil[5]=proposal[5]
+  trial=r()<.5?0:1;pair=trial===0?[proposal,foil]:[foil,proposal]
+ }
+ if(mode==='edit'){
+  edited=(S.custom||proposal).slice();pair=[edited]
+  const line=S.test.skip?'You skipped the blind comparison.':S.test.vote===S.test.trial?'You picked the model’s suggestion in the blind comparison.':'You picked the random alternative. Try correcting the model’s suggestion.'
+  stage.innerHTML=intro('Your personal form',line)+'<div class="result swap">'+tile(edited,0)+editor()+'</div>'+
+    '<div class="actions"><button data-do="model">'+icon('wave')+'View model</button><button data-do="restart">'+icon('reset')+'New session</button></div>'
+ }else{
+  const checking=mode==='check'
+  const head=checking?intro('Which would you keep?','A blind check. One shape is personalised and one is random. Both use the same colour.'):intro('Which form do you prefer?',S.focus!=null?'Only the '+[...axes,'Finish'][S.focus].toLowerCase()+' changes in this pair.':'Pick a vessel from each of eight pairs to teach the model your taste.')
+  const segments=Array.from({length:8},(_,j)=>'<span class="'+(j<progress?'done':j===progress?'next':'')+'"></span>').join('')
+  stage.innerHTML=head+'<div class="gallery swap">'+pair.map(tile).join('')+'</div>'+
+    '<div class="actions"><button data-do="undo" '+(!S.log.length?'disabled':'')+'>'+icon('undo')+'Undo</button>'+
+    '<div class="progress"><div class="dash">'+segments+'</div><span aria-live="polite">'+(checking?'Blind check':'Choice '+(progress+1)+' of 8')+'</span></div>'+
+    '<button data-do="skip">'+icon('skip')+'Skip'+(checking?'':' pair')+'</button></div>'+
+    (progress&&!checking?'<button class="live" data-do="model">'+icon('wave')+insight()+' <strong>View model</strong></button>':'<div class="notes">'+icon('rotate')+'Drag a vessel to rotate it</div>')
+ }
+ stage.querySelectorAll('canvas').forEach((el,i)=>{
+  const v=Pottery.mount(el,pair[i]);views.push(v)
+  el.onclick=()=>{if(mode!=='edit'&&!v.moved())choose(i)}
+ })
+ syncHearts();save()
+}
+function insight(){
+ const f=model.summary().form
+ const i=f.slice(0,5).map((v,j)=>[j,Math.abs(v-.5)]).sort((a,b)=>b[1]-a[1])[0][0]
+ return 'Current lean · '+[['wider bodies','taller bodies'],['lower shoulders','higher shoulders'],['narrower openings','wider openings'],['softer fluting','finer fluting'],['straighter ribs','more twist']][i][+(f[i]>.5)]
+}
+function choose(vote){
+ if(panel.open||mode==='edit')return
+ if(mode==='check'){
+  S.test={vote,trial,pair,skip:vote===null}
+ }else{
+  S.log.push({vote,pair,focus:S.focus,info:model.info(pair)});S.focus=null
+ }
+ render()
+ if(vote===null&&mode==='teach')note('Skipped without training')
+}
+function editor(){
+ return '<section class="editor"><div class="between"><h2>Refine your design</h2><button data-do="restore">'+icon('reset')+'Reset</button></div>'+
+  '<p>Adjust the suggestion by hand. Your choices stay intact.</p>'+
+  axes.map((label,j)=>'<label class="titleRow" for="v'+j+'">'+label+'<span>'+ends[j].join(' / ')+'</span></label><input id="v'+j+'" data-axis="'+j+'" type="range" min="0" max="100" value="'+Math.round(100*edited[j])+'">').join('')+
+  '<div class="titleRow">Finish<span id="finish">'+colors[edited[5]][0]+'</span></div><div class="swatches">'+colors.map(([name],i)=>'<button data-do="color" data-n="'+i+'" aria-label="'+name+'" title="'+name+'" style="--color:'+shade(i)+'" aria-pressed="'+(i===edited[5])+'"></button>').join('')+'</div>'+
+  '<div class="rows"><button class="primary" data-do="store">'+icon('heart')+'Save form</button><button class="outlined" data-do="log">Session data</button></div>'+
+  (!S.test.skip&&S.test.vote!==S.test.trial?'<button class="live" data-do="alternate">Use the alternative you picked</button>':'')+'</section>'
+}
+function adjust(fast=false){
+ S.custom=edited.slice()
+ views[0].change(edited,fast)
+ $('.name').innerHTML='<h2>'+title(edited)+'</h2>'+meta(edited)
+ $('.scene canvas').setAttribute('aria-label',title(edited)+' in '+colors[edited[5]][0]+'. Drag to rotate.')
+ $('#finish').textContent=colors[edited[5]][0]
+ document.querySelectorAll('.swatches button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===edited[5])))
+ syncHearts();save()
+}
+stage.addEventListener('input',e=>{if(e.target.matches('[data-axis]')){edited[+e.target.dataset.axis]=+e.target.value/100;adjust(true)}})
+stage.addEventListener('change',e=>{if(e.target.matches('[data-axis]'))adjust()})
+function modelPanel(){
+ if(mode==='check'){
+  popup('Blind comparison','<p>The model’s estimates are hidden until you pick a shape or skip this check. Your answer is kept separate from the training choices.</p>')
+  return
+ }
+ const {form,sd,mass}=model.summary()
+ const bars=axes.map((name,j)=>{
+  const low=Math.max(0,form[j]-sd[j]),high=Math.min(1,form[j]+sd[j])
+  return '<div class="titleRow">'+name+'<span>'+ends[j][0]+' · '+Math.round(form[j]*100)+' / 100 · '+ends[j][1]+'</span></div><div class="track"><span class="bar" style="left:'+low*100+'%;width:'+(high-low)*100+'%"></span><span class="mean" style="left:'+form[j]*100+'%"></span></div>'
+ }).join('')
+ let summary=progress?insight()+'. The most likely finish is '+colors[form[5]][0]+' ('+Math.round(mass[form[5]]*100)+'% of the model weight).':'No votes yet. The model starts with 720 possible taste profiles and gives each equal weight.'
+ let why=mode==='teach'?'<h3>Why this pair?</h3><p>'+(S.focus!=null?'You asked to isolate a feature. The other five properties match.':S.log.length?'The model compared 64 possible pairs. It picked the one expected to reveal the most about your taste.':'Everyone starts with the same two vessels. Later pairs depend on your choices.')+' Estimated information gain is '+model.info(pair).bits.toFixed(2)+' bits.</p>':'<h3>How the form was made</h3><p>The suggested shape averages the five coordinates across weighted taste profiles. The finish uses the colour with the most weight.</p>'
+ const focus=mode==='teach'?'<h3>Compare just one feature</h3><div class="line focus">'+[...axes,'Finish'].map((a,j)=>'<button class="outlined" data-do="focus" data-n="'+j+'">'+a+'</button>').join('')+'</div>':''
+ popup('Preference model','<p>'+summary+'</p>'+bars+
+ '<p class="sep">The mark shows the estimated ideal on a 0 to 100 scale. The shaded band spans one standard deviation on either side. A wider band means more uncertainty.</p>'+why+focus+
+ '<div class="line sep"><button class="outlined" data-do="log">'+icon('save')+'Session data</button><button data-do="restart">Start over</button></div>'+
+ (progress?'<h3>Training choices</h3><p>Change an earlier vote to recompute the model. Later comparisons stay in the record.</p>'+S.log.map((t,i)=>t.vote===null?'':'<div class="mini"><div class="thumb"><canvas data-history="'+i+'" data-item="'+t.vote+'"></canvas></div><div>Picked '+letter(t.vote)+meta(t.pair[t.vote])+'</div><div class="thumb"><canvas data-history="'+i+'" data-item="'+(1-t.vote)+'"></canvas></div><button class="outlined" data-do="flip" data-n="'+i+'">Switch to '+letter(1-t.vote)+'</button></div>').join(''):''))
+ panel.querySelectorAll('[data-history]').forEach(el=>{const t=S.log[+el.dataset.history];thumbs.push(Pottery.mount(el,t.pair[+el.dataset.item]))})
+}
+function help(){
+ popup('How it works','<p>Clayform learns a ceramic design from eight choices, entirely in your browser.</p>'+
+ '<h3>Compare the vessels</h3><p>Drag to rotate. Choose A or B with the buttons or keyboard. Skip a pair without training the model. A heart saves the piece separately.</p>'+
+ '<h3>Teach the model</h3><p>Each choice changes the weight of 720 possible taste profiles. The next comparison aims to resolve disagreement among them. Open Model to compare one feature at a time, inspect estimates or correct a vote.</p>'+
+ '<h3>Test and refine</h3><p>After eight choices, pick between the suggested form and a random shape in the same colour. Then adjust the design and download the geometry as an OBJ file.</p>'+
+ '<h3>Research</h3><ul><li><a href="https://papers.nips.cc/paper/2007/hash/b6a1085a27ab7bff7550f8a3bd017df8-Abstract.html" target="_blank" rel="noopener">Active Preference Learning with Discrete Choice Data</a><small>Brochu et al. · NeurIPS 2007</small></li>'+
+ '<li><a href="https://arxiv.org/abs/1112.5745" target="_blank" rel="noopener">Bayesian Active Learning for Classification and Preference Learning</a><small>Houlsby et al. · 2011</small></li></ul>'+
+ '<p>'+(local?'This browser remembers your session and saved forms.':'Storage is unavailable here. Download your work before leaving.')+' No preference data is sent to a server.</p>'+
+ '<div class="line sep"><button class="primary" data-do="close">Back to studio</button><button data-do="restart">Start over</button></div>')
+}
+function saved(){
+ popup('Saved forms',S.saved.length?'<p>Download a mesh or remove a piece from this browser.</p>'+S.saved.map((f,i)=>'<div class="mini"><div class="thumb"><canvas></canvas></div><div><strong>'+title(f)+'</strong>'+meta(f)+'</div><button data-do="export" data-n="'+i+'">'+icon('save')+'OBJ</button><button data-do="remove" aria-label="Remove '+title(f)+'" data-n="'+i+'">'+icon('trash')+'</button></div>').join(''):'<p>Use the heart on a vessel to keep it here. Saving a piece does not change the model.</p>')
+ panel.querySelectorAll('canvas').forEach((el,i)=>thumbs.push(Pottery.mount(el,S.saved[i])))
+}
+function toggle(f,onlySave=false){
+ const i=savedIndex(f)
+ if(i<0){S.saved.unshift(f.slice());note('Form saved')}
+ else if(!onlySave){S.saved.splice(i,1);note('Removed from saved forms')}
+ else note('Already saved')
+ save();syncHearts()
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-do]')
+ if(!b||b.disabled)return
+ const n=+b.dataset.n
+ switch(b.dataset.do){
+  case 'close':panel.close();break
+  case 'vote':choose(n);break
+  case 'skip':choose(null);break
+  case 'undo':S.focus=S.log.pop().focus;render();break
+  case 'focus':S.focus=n;panel.close();render();break
+  case 'help':help();break
+  case 'model':modelPanel();break
+  case 'saved':saved();break
+  case 'fav':toggle(pair[n]);break
+  case 'store':toggle(edited,true);break
+  case 'remove':S.saved.splice(n,1);save();syncHearts();saved();break
+  case 'export':case 'obj':{
+   const f=b.dataset.do==='obj'?edited:S.saved[n]
+   download('Clayform-'+title(f)+'.obj',Pottery.obj(f),'text/plain');break
+  }
+  case 'log':download('Clayform-session.json',JSON.stringify({version:1,axes,colors:colors.map(c=>c[0]),seed:S.seed,log:S.log,test:S.test,suggestion:model.summary(),manual:S.custom},null,2),'application/json');break
+  case 'flip':
+   if(mode==='edit'&&!b.hasAttribute('data-force')){
+    popup('Change this vote?','<p>This recalculates the suggestion and restarts the blind check, clearing any manual edits. Saved pieces will stay in your collection.</p><div class="rows sep"><button data-do="model">Cancel</button><button class="primary" data-force data-do="flip" data-n="'+n+'">Change vote</button></div>')
+    break
+   }
+   S.log[n].original??=S.log[n].vote;S.log[n].vote=1-S.log[n].vote;S.custom=null;S.test=null;panel.close();render();note('Preference updated');break
+  case 'color':edited[5]=n;adjust();break
+  case 'restore':S.custom=null;render();break
+  case 'alternate':S.custom=S.test.pair[S.test.vote].slice();render();break
+  case 'restart':popup('Start a new session?','<p>Your training choices and unsaved edits will be cleared. Saved forms will stay in your collection.</p><div class="rows sep"><button data-do="close">Cancel</button><button class="primary" data-do="confirm">Start over</button></div>');break
+  case 'confirm':S={...fresh(),saved:S.saved};panel.close();render();break
+ }
+})
+document.addEventListener('keydown',e=>{
+ if(panel.open||mode==='edit'||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+ if(['a','b'].includes(e.key.toLowerCase()))choose(e.key.toLowerCase()==='a'?0:1)
+})
+render()
+
+</script>
+</body></html>
