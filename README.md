@@ -2,6 +2,8 @@
 
 An interactive design experiment in which a person teaches a Bayesian preference model what they like about ceramic vessels. Each choice changes what the system asks next. The person can challenge the estimate, isolate a feature and reshape the result.
 
+[Open the studio](https://www.nabil.se/research/clayform/index.html) · [Compare two methods](https://www.nabil.se/research/clayform/index.html#study) · [Try manual controls](https://www.nabil.se/research/clayform/index.html#guided)
+
 ## Try it in two minutes
 
 Open the standalone `Clayform.html` for a quick demo. To work on the source, open `dist/index.html` in a recent browser or serve the contents of `dist/` on a static host. There is no build step, external API, account or model download. Drag the vessel to rotate it. The left and right keys also rotate a focused canvas.
@@ -33,7 +35,7 @@ The proposal minimises posterior expected loss under this model by using the wei
 Use Node.js 22 or later. The reference run used Node.js 24. No package installation is required.
 
 ```sh
-node --test tests/check.js
+node --test tests/check.js tests/study.js
 node experiments/compare.js
 ```
 
@@ -60,17 +62,46 @@ node experiments/audit.js Clayform-session.json
 
 The audit reconstructs the model from the final votes and reports model changes, isolated features, skipped questions, blind selection and the distance between the suggestion and manual edits. Earlier question pairs remain fixed after a correction. The stored per-pair information describes the original comparison when shown. The audit recomputes probabilities using any revised votes. A new blind check after a correction is no longer independent of prior exposure.
 
-## A human study to run next
+## Try a two-round pilot
 
-Recruit consenting volunteers. Randomise the order of two conditions. In one session people use the adaptive policy alone. In the other, invite them to request individual features and revise votes. Keep the eight-vote budget, record skipped comparisons, and ask about perceived control on the same seven-point scale after each session. Use a fresh session for each condition. Keep saved designs and the model panel out of sight during the blind comparison. Do not collect names.
+Can you tell which method better captured your taste? Choose **Study** in the studio, or start with one of these questions.
 
-Report how often each suggested shape was selected over its random alternative, the distribution of manual changes by feature, and perceived control. Treat a skipped check as missing. State how many people used each override and discuss order effects. A pilot can reveal confusing controls before any larger experiment.
+| Question | What changes between rounds |
+| --- | --- |
+| [Does the next question matter?](https://www.nabil.se/research/clayform/index.html#study) | The same Bayesian model learns in both rounds. After a shared opening pair, one method selects informative pairs and the other samples pairs at random. |
+| [Do manual controls help?](https://www.nabil.se/research/clayform/index.html#guided) | Both rounds use adaptive questions. In one round, focus the next pair on one feature or reverse an earlier choice while you are still training. |
+
+1. Read the participation note and opt in. Each round starts from a fresh model. The order is random. Choose eight times per round. Skips add no evidence and do not count toward eight.
+2. Compare the proposal with a random alternative. Both have the same finish so you can judge shape. Skip if you have no preference. Optionally rate control and trust from 1 to 7.
+3. Compare the two proposals side by side with their positions randomised. Choose or skip before the reveal. Neither comparison teaches the model.
+4. Save the JSON only if you want a record. **Clear and leave** restores the studio. The study keeps choices in memory and sends no responses to a server. The downloaded file remains on your device.
+
+### Review pilot files
+
+Use **Researcher tools** on the study start screen to open up to 100 completed files of a single study type, each at most 32 KB. To compute the same summary locally using Node.js, pass the paths to the files.
+
+```sh
+node experiments/analyse.js session1.json session2.json
+```
+
+Each `clayform-pilot-1` record stores the protocol, a random seed and an ordered list of actions. It contains no name or clock time. Treat preferences as private and review only records shared for that purpose. Keep the software version used to collect them. The analyser reconstructs each comparison, rejects invalid sequences and repeated seeds, and counts sessions. It cannot verify that sessions came from different people.
+
+- **Final choice** compares the methods directly. The blind check in each round compares a proposal with a random alternative. Skips are excluded from answered comparisons.
+- **Control and trust** report median ratings and response counts. Paired counts use only complete pairs, ordered as adaptive higher, tied, other method higher.
+- **Interventions** count sessions containing at least one reversal or a focused vote. Feature counts follow proportion, shoulder, opening, fluting, twist and finish. One session can count under several features.
+
+The results are descriptive. A person may remember a previous design or notice when controls appear. Random order helps vary that experience across sessions but does not guarantee balanced groups. A preference for one proposal is a different outcome from agreement on unseen pairs in the simulation. No human findings are reported here.
+
+### Rebuild the offline copy
+
+After changing files in `dist/`, run `node experiments/build.js` and open `Clayform.html` offline. The standalone file contains both the studio and pilot.
 
 ## Source map
 
 - `dist/model.js` implements preference inference, information gain, controlled comparisons and deterministic replay.
 - `dist/pottery.js` builds an outer surface, rolled rim, inner wall and base, then renders a depth-buffered mesh on Canvas. The OBJ is geometry only, Y-up, with nominal height 180 mm. Inspect scale, thickness and intersections before fabrication. No physical print has been tested.
 - `dist/studio.js` implements the comparison flow, corrections, blind check, editor and local export.
+- `dist/study.js` defines the pilot and session replay. `dist/pilot.js` handles consent, comparisons and local review.
 - `experiments/` contains the simulation, audit and recorded results. The tests also check the orientation of shared edges on an example OBJ.
 
 ## Scientific grounding

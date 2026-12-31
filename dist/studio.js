@@ -210,7 +210,7 @@ document.addEventListener('click',e=>{
  }
 })
 document.addEventListener('keydown',e=>{
- if(panel.open||mode==='edit'||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+ if(stage.hidden||panel.open||mode==='edit'||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
  if(['a','b'].includes(e.key.toLowerCase()))choose(e.key.toLowerCase()==='a'?0:1)
 })
-render()
+if(!['#study','#guided'].includes(location.hash))render()

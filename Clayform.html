@@ -142,16 +142,86 @@ input[type=range]:focus-visible{outline-offset:3px}
 @media(min-width:950px) and (min-height:791px){.intro{padding-top:4.5vh;padding-bottom:3.5vh}.scene{height:min(44.5vh,34vw,496px)}}
 @media(max-width:425px){.mini .thumb{width:46px;height:60px}.mini button{font-size:.81rem;padding:8px}.mini .meta{font-size:.77rem;gap:4px}.mini .chip{display:none}.mini{font-size:.87rem}.intro>p{max-width:320px}}
 </style>
+<style>[hidden]{display:none!important}
+#startStudy{color:var(--a);font-weight:600}
+#pilot .top{border-bottom:1px solid var(--line);height:68px}
+#pilot .brand{font-family:var(--serif);font-size:30px;font-weight:400}
+#pilotContent{margin-bottom:36px}
+.pilotWelcome{display:grid;grid-template-columns:1.04fr 1fr;gap:6vw;align-items:center;margin:6vh auto}
+.pilotLabel{color:var(--a);font-weight:600;letter-spacing:.04em;font-size:.81rem;margin-bottom:12px}
+.pilotWelcome p:not(.pilotLabel),.pilotDescription p,.reviewPilot p{margin:12px 0;color:var(--soft)}
+.pilotWelcome h1{max-width:14ch}
+#pilot h1:focus{outline:none}
+.pilotArt .scene{height:clamp(350px,51vh,580px)}
+.pilotArt .notes{margin:14px auto 28px}
+#pilot select{font:inherit;color:var(--ink);border:1px solid #babbb7;border-radius:8px;background:white;padding:10px;max-width:100%}
+.protocol{display:grid;gap:6px;margin-top:24px;font-weight:600}
+#protocolHint,.pilotFine,.reviewPilot,.pilotTools,#pilot .notes{font-size:.91rem}
+.pilotFine{padding-top:16px;border-top:1px solid var(--line)}
+#pilot input{accent-color:var(--a)}
+.agree{display:flex;align-items:center;gap:10px;margin:17px 0;cursor:pointer}
+.agree input{width:18px;height:18px;flex-shrink:0;margin:0}
+.reviewPilot{padding:20px 0;border-top:1px solid var(--line)}
+.reviewPilot summary{cursor:pointer;font-weight:600}
+.reviewPilot input{max-width:100%}
+#reviewOutput{margin-top:16px}
+.pilotResults{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pilotResults article{padding:20px;border:1px solid var(--line);border-radius:16px}
+#pilot .caption{justify-content:center}
+#pilot .scene:not(.pilotArt .scene){height:clamp(215px,min(37vh,29vw),405px)}
+.pilotActions,.pilotTools{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;align-items:center;margin:23px auto 0}
+.pilotTools{margin:0 auto 18px;gap:8px}
+.pilotTools label{margin-right:12px}
+.pilotTools button{padding:7px 12px}
+.pilotDescription{padding:8px 26px 20px}
+.pilotDescription h2{font:400 2rem var(--serif);letter-spacing:-.04em}
+#rateStudy{max-width:600px;margin:auto}
+#rateStudy fieldset{margin:0 0 24px;padding:18px 0;border:0;border-bottom:1px solid var(--line);min-width:0}
+#rateStudy legend{padding:0;font:400 1.45rem var(--serif)}
+#rateStudy .between,.omit{font-size:14px;color:var(--soft);margin-top:7px}
+.omit{display:inline-flex;align-items:center;gap:6px;margin-top:15px;cursor:pointer}
+.scale{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.scale label{position:relative;cursor:pointer}
+.scale input{position:absolute;opacity:0}
+.scale span{display:block;text-align:center;padding:11px 0;border:1px solid #c8c8c3;border-radius:8px}
+.scale input:focus-visible+span{outline:2px solid #28529c;outline-offset:2px}
+.scale input:checked+span{background:var(--ink);color:white}
+@media(max-width:820px){
+  .pilotWelcome{grid-template-columns:1fr;gap:20px;margin-top:28px}
+  .pilotWelcome h1{font-size:clamp(2rem,7.8vw,3rem);max-width:17ch}
+  .pilotArt{display:none}
+}
+@media(max-width:680px){
+  #pilot .scene:not(.pilotArt .scene){height:clamp(165px,54vw,290px)}
+  .pilotWelcome{padding:0 6px}
+  .pilotEnd,.pilotResults{grid-template-columns:1fr}
+  .pilotDescription{padding:8px 18px 18px}
+  #pilot .intro{padding:23px 0}
+  .pilotTools label{margin:0}
+  .pilotTools{gap:5px}
+  .scale{gap:4px}
+  #pilot .notes{display:block}
+}
+@media(max-width:405px){
+  nav button,#startStudy,.savedbtn{padding:8px 6px}
+  nav .savedbtn b{display:none}
+  .brand{font-size:1.18rem;gap:2px}
+  .brand img{width:27px;height:27px}
+}
+</style>
 
 </head><body>
 <header><div class="top">
-<a class="brand" href="./Clayform.html" aria-label="Clayform home"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDIgNDIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIxYjE5IiBzdHJva2Utd2lkdGg9IjIuNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTE4IDIxIDIxKSI+PGVsbGlwc2UgY3g9IjIxIiBjeT0iMTIiIHJ4PSIxMiIgcnk9IjUuOSIvPjxlbGxpcHNlIGN4PSIyMSIgY3k9IjE3LjUiIHJ4PSIxNS4zIiByeT0iNy41Ii8+PGVsbGlwc2UgY3g9IjIxIiBjeT0iMjMuNSIgcng9IjE3LjIiIHJ5PSI4LjYiLz48ZWxsaXBzZSBjeD0iMjEiIGN5PSIyOSIgcng9IjE0IiByeT0iNy4yIi8+PC9nPjwvc3ZnPgo=">Clayform</a>
-<nav><button data-do="help" aria-label="How it works"><i data-i="book"></i><span>How it works</span></button><button data-do="model" aria-label="Model"><i data-i="wave"></i><span>Model</span></button><button class="savedbtn" data-do="saved" aria-label="Saved forms"><i data-i="heart"></i><span>Saved</span><b id="num">0</b></button></nav>
+<a class="brand" href="#" aria-label="Clayform home"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDIgNDIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIxYjE5IiBzdHJva2Utd2lkdGg9IjIuNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTE4IDIxIDIxKSI+PGVsbGlwc2UgY3g9IjIxIiBjeT0iMTIiIHJ4PSIxMiIgcnk9IjUuOSIvPjxlbGxpcHNlIGN4PSIyMSIgY3k9IjE3LjUiIHJ4PSIxNS4zIiByeT0iNy41Ii8+PGVsbGlwc2UgY3g9IjIxIiBjeT0iMjMuNSIgcng9IjE3LjIiIHJ5PSI4LjYiLz48ZWxsaXBzZSBjeD0iMjEiIGN5PSIyOSIgcng9IjE0IiByeT0iNy4yIi8+PC9nPjwvc3ZnPgo=">Clayform</a>
+<nav><button type="button" id="startStudy">Study</button><button data-do="help" aria-label="How it works"><i data-i="book"></i><span>How it works</span></button><button data-do="model" aria-label="Model"><i data-i="wave"></i><span>Model</span></button><button class="savedbtn" data-do="saved" aria-label="Saved forms"><i data-i="heart"></i><span>Saved</span><b id="num">0</b></button></nav>
 </div></header>
 <main id="stage"></main><div id="status" role="status" aria-live="polite"></div>
+<div id="pilot" hidden>
+<div class="top"><div class="brand">Clayform</div><button data-study="leave" class="outlined">Leave study</button></div>
+<main id="pilotContent"></main>
+</div>
 <dialog id="panel" aria-labelledby="modalName"><div id="body"></div></dialog>
-<script>
-/* Bayesian inference on a finite set of possible tastes, shared with Node. */
+<script>/* Bayesian inference on a finite set of possible tastes, shared with Node. */
 (function(root){
 'use strict'
 const axes=['Proportion','Shoulder','Opening','Fluting','Twist']
@@ -241,10 +311,8 @@ const api={Model,isolate,axes,ends,colors,first,randomForm,utility,makePrior,fit
 if(typeof module!=='undefined')module.exports=api
 else root.Clay=api
 })(globalThis)
-
 </script>
-<script>
-/* A fluted surface of revolution. The viewer and OBJ share a single geometry. */
+<script>/* A fluted surface of revolution. The viewer and OBJ share a single geometry. */
 (function(root){
 'use strict'
 const clamp=(v,l=0,h=1)=>Math.min(h,Math.max(l,v))
@@ -410,10 +478,167 @@ const api={geometry,obj,mount}
 if(typeof module!=='undefined')module.exports=api
 else root.Pottery=api
 })(globalThis)
-
 </script>
-<script>
+<script>/* The browser and the offline analysis use the same event replay. */
+(function(root) {
 'use strict'
+const C = typeof module === 'undefined' ? root.Clay : require('./model')
+const schema = 'clayform-pilot-1'
+const protocols = ['selection', 'control']
+const check = ok => {if(!ok) throw Error('Invalid or incomplete Clayform study record.')}
+const index = (x,n) => Number.isInteger(x) && x >= 0 && x < n
+const neutral = form => [...form.slice(0,5),3]
+const outcomes = ['adaptive','random','guided']
+const titles = {adaptive:'Adaptive',random:'Random pairs',guided:'With controls'}
+
+class Session {
+ constructor(protocol,seed) {
+   check(protocols.includes(protocol) && index(seed,4294967296))
+   this.protocol=protocol
+   this.seed=seed
+   const rand=C.rng(seed)
+   const order=['adaptive',protocol==='selection'?'random':'guided']
+   if(rand()<.5)order.reverse()
+   this.rounds=order.map(method=>({method,log:[],changes:[],ratings:null,blind:null}))
+   this.position=0
+   this.step='train'
+   this.events=[]
+   this.axis=null
+   this.winner=null
+   this.firstSide=rand()<.5?0:1
+   this.finalSide=rand()<.5?0:1
+   this.refresh()
+ }
+ get round(){return this.rounds[this.position]}
+ get progress(){return this.round.log.filter(t=>t.vote!==null).length}
+ refresh(){
+   const r=this.round
+   this.model=C.fit(r.log)
+   const k=r.log.length
+   const seed=(this.seed+Math.imul(this.position+1,2246822519)+Math.imul(k+1,3266489917))>>>0
+   const rand=C.rng(seed)
+   if(this.progress===8){
+     this.step='blind'
+     r.proposal=this.model.summary().form
+     // Neither question skips nor earlier edits affect foil generation or placement.
+     const blind=C.rng(this.seed ^ (this.position ? 0x14e7a897 : 0x89373a11))
+     r.side=blind()<.5?0:1
+     this.pair=[neutral(r.proposal),neutral(C.randomForm(blind))]
+     if(r.side)this.pair.reverse()
+   }else if(this.axis!==null)this.pair=C.isolate(this.model,this.axis,seed)
+   else if(!k)this.pair=this.firstSide?[C.first[1],C.first[0]]:C.first
+   else if(r.method==='random')this.pair=[C.randomForm(rand),C.randomForm(rand)]
+   else this.pair=this.model.next(seed)
+ }
+ act(action,...args){
+   const r=this.round
+   const [x,y]=args
+   const choice=x===null||index(x,2)
+   check(this.events.length < 400 && args.length===(action==='rate'?2:1))
+   if(this.step==='train' && action==='axis'){
+     check(r.method==='guided' && (x===null||index(x,6)))
+     this.axis=x
+     this.refresh()
+   }else if(this.step==='train' && action==='flip'){
+     check(r.method==='guided' && index(x,r.log.length) && r.log[x].vote!==null)
+     r.log[x].vote=1-r.log[x].vote
+     r.changes.push(x)
+     this.refresh()
+   }else if(this.step==='train' && action==='vote'){
+     check(choice)
+     r.log.push({vote:x,axis:this.axis,pair:this.pair})
+     this.axis=null
+     this.refresh()
+   }else if(this.step==='blind' && action==='blind'){
+     check(choice)
+     r.blind=x===null?null:x===r.side
+     this.step='rate'
+   }else if(this.step==='rate' && action==='rate'){
+     check([x,y].every(v=>v===null||(index(v,8)&&v>0)))
+     r.ratings={control:x,trust:y}
+     if(!this.position){
+       this.position=1
+       this.step='train'
+       this.refresh()
+     }else{
+       this.step='final'
+       this.pair=this.rounds.map(v=>neutral(v.proposal))
+       if(this.finalSide)this.pair.reverse()
+     }
+   }else if(this.step==='final' && action==='final'){
+     check(choice)
+     this.winner=x===null?null:this.rounds[this.finalSide===x?0:1].method
+     this.step='done'
+   }else check(false)
+   this.events.push([action,...args])
+ }
+ export(){
+   check(this.step==='done')
+   return {schema,protocol:this.protocol,seed:this.seed,events:this.events.map(e=>e.slice())}
+ }
+}
+
+function replay(data){
+ check(data?.schema===schema && Array.isArray(data.events) && data.events.length<=400)
+ const s=new Session(data.protocol,data.seed)
+ for(const event of data.events){
+   check(Array.isArray(event) && event.length>=2 && event.length<=3)
+   s.act(...event)
+ }
+ check(s.step==='done')
+ return s
+}
+
+function summarize(records){
+ check(Array.isArray(records) && records.length>0)
+ const seen=new Set(), protocol=records[0]?.protocol
+ const order={},final={skipped:0},conditions={}
+ const features=[0,0,0,0,0,0]
+ const paired={control:[0,0,0],trust:[0,0,0]}
+ const other=protocol==='selection'?'random':'guided'
+ for(const data of records){
+   if(data?.protocol!==protocol) throw Error('Compare only one study type at a time.')
+   if(seen.has(data?.seed))throw Error('Duplicate session. Import each record once.')
+   const s=replay(data)
+   seen.add(s.seed)
+   const first=s.rounds[0].method
+   order[first]=(order[first]||0)+1
+   const pick=s.winner||'skipped'
+   final[pick]=(final[pick]||0)+1
+   for(const r of s.rounds){
+     const t=conditions[r.method]??={selected:0,checked:0,skips:0,revised:0,focused:0,control:[],trust:[]}
+     if(r.blind!==null){t.checked++;t.selected+=Number(r.blind)}
+     t.skips+=r.log.filter(v=>v.vote===null).length
+     t.revised+=Number(r.changes.length>0)
+     const axes=new Set(r.log.filter(v=>v.axis!==null && v.vote!==null).map(v=>v.axis))
+     t.focused+=Number(axes.size>0)
+     for(const axis of axes)features[axis]++
+     for(const name of ['control','trust'])if(r.ratings[name]!==null)t[name].push(r.ratings[name])
+   }
+   for(const name of ['control','trust']){
+     const a=s.rounds.find(r=>r.method==='adaptive').ratings[name]
+     const b=s.rounds.find(r=>r.method===other).ratings[name]
+     if(a!==null && b!==null)paired[name][Math.sign(b-a)+1]++
+   }
+ }
+ const methods={}
+ for(const method of outcomes){
+    const t=conditions[method]
+    if(!t)continue
+    for(const name of ['control','trust']){
+      const values=t[name].sort((a,b)=>a-b),n=values.length
+      t[name]={n,median:n?(values[Math.floor((n-1)/2)]+values[Math.floor(n/2)])/2:null}
+    }
+    methods[method]=t
+ }
+ return {protocol,sessions:seen.size,order,final,methods,features,paired}
+}
+const api={Session,replay,summarize,titles}
+if(typeof module!=='undefined')module.exports=api
+else root.ClayStudy=api
+})(globalThis)
+</script>
+<script>'use strict'
 const $=s=>document.querySelector(s)
 const icons={
  heart:'M20.5 5.5C18 3 14.3 3.5 12 6.4 9.7 3.5 6 3 3.5 5.5 0 9 2.4 14 12 21c9.6-7 12-12 8.5-15.5Z',
@@ -625,10 +850,229 @@ document.addEventListener('click',e=>{
  }
 })
 document.addEventListener('keydown',e=>{
- if(panel.open||mode==='edit'||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+ if(stage.hidden||panel.open||mode==='edit'||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
  if(['a','b'].includes(e.key.toLowerCase()))choose(e.key.toLowerCase()==='a'?0:1)
 })
-render()
-
+if(!['#study','#guided'].includes(location.hash))render()
 </script>
-</body></html>
+<script>/* This view uses memory only. Studio state and saved forms are kept separate. */
+(function(){
+'use strict'
+const { Session, summarize, titles }=ClayStudy
+const axes=[...Clay.axes,'Finish']
+const pilot=document.querySelector('#pilot')
+const page=document.querySelector('#pilotContent')
+const head=document.querySelector('header')
+const regular=document.querySelector('#stage')
+let study=null, mounts=[], protocol='selection',read=0
+const button=(key,label,klass='outlined')=>`<button type="button" class="${klass}" data-study="${key}">${label}</button>`
+const resetView=()=>{
+  mounts.forEach(m=>m.release())
+  mounts=[]
+  read++
+}
+function paint(html,pair){
+  resetView()
+  page.innerHTML=html
+  page.querySelectorAll('canvas').forEach((el,i)=>mounts.push(Pottery.mount(el,pair[i])))
+  page.querySelector('h1')?.focus({preventScroll:true})
+  window.scrollTo(0,0)
+}
+function open(){
+  head.hidden=true
+  regular.hidden=true
+  views.forEach(v=>v.release())
+  views=[]
+  panel.close()
+  pilot.hidden=false
+  protocol=location.hash==='#guided'?'control':'selection'
+  landing()
+}
+function close(){
+  resetView()
+  study=null
+  page.replaceChildren()
+  pilot.hidden=true
+  head.hidden=regular.hidden=false
+  if(location.hash==='#study'||location.hash==='#guided')history.replaceState(null,'',location.href.split('#')[0])
+  render()
+  document.querySelector('#startStudy').focus()
+}
+function landing(){
+  study=null
+  paint(`<div class="pilotWelcome">
+    <div><p class="pilotLabel">Clayform · Preference study</p>
+    <h1 tabindex="-1">Which shape feels like yours?</h1>
+    <p>Make eight choices in each of two rounds. Rotate each piece and choose the one you would keep. You’ll judge two finished designs, then see how each was made.</p>
+    <label class="protocol">Study type<select id="protocol">
+      <option value="selection">How questions are chosen</option>
+      <option value="control">How much control you have</option>
+    </select></label>
+    <p id="protocolHint"></p>
+    <p class="pilotFine">Participation is voluntary. Skip any comparison or stop at any point. Choices, edits, skipped pairs and optional ratings stay in this tab until you leave. No name is requested. Only you can save or share a session file. A file can reveal your preferences.</p>
+    <label class="agree"><input id="agree" type="checkbox"> I understand and choose to take part.</label>
+    <button class="primary" data-study="begin" disabled>Start the two rounds</button>
+    </div>
+    <div class="tile pilotArt"><div class="scene"><canvas tabindex="0" aria-label="Sample vessel. Drag or use arrow keys to rotate."></canvas></div><div class="notes">Drag to rotate · Example only</div></div>
+    </div>
+    <details class="reviewPilot"><summary>Researcher tools · Review saved sessions</summary>
+      <p>Open completed records from the same study type. Only include files you have permission to analyse. Reload to clear the report.</p>
+      <input id="reviewFiles" type="file" accept=".json,application/json" multiple aria-label="Completed study files">
+      <div id="reviewOutput" role="status"></div>
+    </details>`,[[.68,.37,.31,.52,.78,0]])
+  const select=page.querySelector('#protocol')
+  select.value=protocol
+  select.onchange=()=>{
+    protocol=select.value
+    page.querySelector('#protocolHint').textContent=protocol==='selection'?
+      'Both rounds use your choices. The way the next pair is chosen changes between rounds.':
+      'In one round, you can focus on a feature and revise earlier votes.'
+    page.querySelector('#agree').checked=false
+    page.querySelector('[data-study=begin]').disabled=true
+  }
+  select.onchange()
+  page.querySelector('#agree').onchange=e=>page.querySelector('[data-study=begin]').disabled=!e.target.checked
+  page.querySelector('#reviewFiles').onchange=review
+}
+async function review(e){
+  const files=Array.from(e.target.files), ticket=++read
+  const out=page.querySelector('#reviewOutput')
+  e.target.value=''
+  out.textContent='Checking records…'
+  try{
+    if(!files.length || files.length>100 || files.some(f=>f.size>32000))throw Error('Use 1–100 completed records up to 32 KB each.')
+    const records=[]
+    for(const f of files){
+      records.push(JSON.parse(await f.text()))
+      if(ticket!==read)return
+    }
+    const a=summarize(records)
+    const rating=x=>x.n?x.median+' ('+x.n+')':'—'
+    const t=Object.keys(a.methods)
+    out.innerHTML=`<h2>${a.sessions} completed session${a.sessions===1?'':'s'}</h2>
+    <p>Final choice · ${t.map(k=>titles[k]+' '+(a.final[k]||0)).join(' · ')} · Skipped ${a.final.skipped}</p>
+    <div class="pilotResults">${t.map(k=>{
+      const r=a.methods[k]
+      return `<article><h3>${titles[k]}</h3><p>First in ${a.order[k]||0} sessions</p>
+      <p>Proposal preferred to random alternative · ${r.selected} / ${r.checked} answered</p>
+      <p>Median control · ${rating(r.control)}<br>Median trust · ${rating(r.trust)}</p>
+      <p>Training skips · ${r.skips}<br>Sessions with corrections · ${r.revised}<br>Sessions with a focused vote · ${r.focused}</p></article>`
+    }).join('')}</div>
+    ${a.protocol==='control'?'<p>Sessions with a focused vote by feature · '+axes.map((name,i)=>name+' '+a.features[i]).join(' · ')+'</p>':''}
+    <p>Paired ratings in the order ${titles[t[0]]} higher / tied / ${titles[t[1]]} higher</p>
+    <p>Control · ${a.paired.control.join(' / ')} &nbsp; Trust · ${a.paired.trust.join(' / ')}</p>
+    <p>Numbers in parentheses count answered ratings. Paired ratings exclude missing responses. These are descriptive results for the selected files.</p>`
+  }catch(err){
+    out.textContent=err.message.startsWith('Duplicate session')||err.message.startsWith('Compare only')?err.message:'Check the study files. Use 1–100 unique completed records of one type, up to 32 KB each.'
+  }
+}
+
+function titleBlock(title,copy){
+ const label=study.step==='final'?'Final comparison':study.step==='done'?'Study complete':'Round '+(study.position+1)+' of 2'
+ return `<div class="intro"><div class="pilotLabel">${label}</div><h1 tabindex="-1">${title}</h1><p>${copy}</p></div>`
+}
+function rating(key,label){
+ return `<fieldset><legend>${label}</legend>
+ <div class="scale">${Array.from({length:7},(_,i)=>`<label><input type="radio" name="${key}" value="${i+1}"><span>${i+1}</span></label>`).join('')}</div>
+ <div class="between"><span>Strongly disagree</span><span>Strongly agree</span></div>
+ <label class="omit"><input type="radio" name="${key}" value=""> Prefer not to answer</label></fieldset>`
+}
+function round(){
+ const s=study,r=s.round
+ if(s.step==='done')return done()
+ if(s.step==='rate'){
+    paint(titleBlock('How did that round feel?','Both ratings are optional. Leave a question blank to skip it.')+`<form id="rateStudy">
+      ${rating('control','I felt in control of the design.')}
+      ${rating('trust','I trusted the tool to reflect my preferences.')}
+      <button class="primary">${s.position?'Compare the two proposals':'Start round two'}</button>
+    </form>`)
+    page.querySelector('form').onsubmit=e=>{
+      e.preventDefault()
+      const data=new FormData(e.target)
+      s.act('rate',+data.get('control')||null,+data.get('trust')||null)
+      round()
+    }
+    return
+ }
+ const teach=s.step==='train',guided=teach&&r.method==='guided'
+ const heading=teach?'Which form do you prefer?':s.step==='blind'?'Which shape would you keep?':'Which design is closer to your taste?'
+ const copy=teach?`Choice ${s.progress+1} of 8 · Drag to rotate. Skipped pairs don’t count.`:
+   s.step==='blind'?'One proposal and one random alternative. Both use the same glaze.':'One proposal from each round, with left and right assigned at random. Judge the shape alone.'
+ let tools=''
+ if(guided){
+   tools=`<div class="pilotTools"><label>Compare <select id="axis"><option value="-1">Any feature</option>
+   ${axes.map((a,i)=>`<option value="${i}" ${s.axis===i?'selected':''}>${a} alone</option>`).join('')}</select></label>`
+   if(s.progress)tools+='Change a vote '+r.log.map((t,i)=>t.vote===null?'':button('flip-'+i,(i+1)+' · '+('AB'[t.vote]))).join('')
+   tools+='</div>'
+ }
+ const cards=s.pair.map((f,i)=>`<section class="tile">
+   <div class="key">Form ${'AB'[i]}</div>
+   <div class="scene"><canvas tabindex="0" aria-label="Form ${'AB'[i]}. Rotate with arrow keys or drag."></canvas></div>
+   <div class="caption">${button(String(i),'Choose '+'AB'[i],'primary')}</div>
+ </section>`).join('')
+ paint(titleBlock(heading,copy)+tools+'<div class="gallery">'+cards+'</div><div class="pilotActions">'+
+   button('skip',teach?'Skip this pair':'Skip comparison')+'</div>'+
+   (guided?'<p class="notes">A correction updates your model. The pairs you already saw stay fixed.</p>':''),s.pair)
+ if(guided)page.querySelector('#axis').onchange=e=>{
+   if(s.events.length>=396){round();return}
+   s.act('axis',e.target.value==='-1'?null:+e.target.value)
+   round()
+   page.querySelector('#axis').focus()
+ }
+}
+function done(){
+ const s=study
+ const result=s.winner?`You chose the proposal from round ${s.rounds.findIndex(r=>r.method===s.winner)+1}.`:'You skipped the final comparison.'
+ const cards=s.rounds.map((r,i)=>{
+   const why=r.method==='random'?'After the opener, each pair was sampled at random. Your votes still shaped the final design.':
+   r.method==='guided'?'Your feature requests replaced the next adaptive pair. Corrections updated the model.':
+   'After the opener, the model searched 64 pairs for the one expected to reveal the most about your taste.'
+   return `<article class="tile"><div class="scene"><canvas tabindex="0" aria-label="Round ${i+1} proposal"></canvas></div><div class="pilotDescription">
+   <h2>${i+1} · ${titles[r.method]}</h2><p>${why}</p>
+   <p>Blind check · ${r.blind===null?'Skipped':r.blind?'Proposal chosen':'Random alternative chosen'}</p>
+   <p>Control ${r.ratings.control??'—'} / 7 &nbsp; Trust ${r.ratings.trust??'—'} / 7</p></div></article>`
+ }).join('')
+ paint(titleBlock('Your two proposals',result+' One session can’t establish which method works better.')+
+   '<div class="gallery pilotEnd">'+cards+'</div><div class="pilotActions">'+button('download','Save study JSON','primary')+button('discard','Clear and leave')+
+   '</div><p class="notes">Saved files remain on your device. Share only if you choose to.</p>',s.rounds.map(r=>[...r.proposal.slice(0,5),3]))
+}
+
+document.querySelector('#startStudy').onclick=()=>{location.hash='study'}
+window.addEventListener('hashchange',()=>{
+ if(pilot.hidden && ['#study','#guided'].includes(location.hash))open()
+ else if(!pilot.hidden && !['#study','#guided'].includes(location.hash))close()
+})
+pilot.addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-study]')
+ if(!btn||btn.disabled)return
+ const cmd=btn.dataset.study
+ if(cmd==='leave'||cmd==='discard'){
+   if(study && study.step!=='done' && !confirm('End the study and clear your choices?'))return
+   return close()
+ }
+ if(cmd==='begin'){
+   if(!page.querySelector('#agree').checked)return
+   study=new Session(protocol,crypto.getRandomValues(new Uint32Array(1))[0])
+   return round()
+ }
+ if(!study)return
+ if(cmd==='download'){
+    download('Clayform-study-'+study.seed+'.json',JSON.stringify(study.export()),'application/json')
+    return
+ }
+ if(study.events.length>=396){
+    alert('The session limit has been reached. Leave the study to clear this session.')
+    return
+ }
+ if(cmd.startsWith('flip-')){
+   study.act('flip',Number(cmd.slice(5)))
+   round()
+   page.querySelector('[data-study="'+cmd+'"]').focus()
+   return
+ }
+ else study.act(study.step==='train'?'vote':study.step,cmd==='skip'?null:Number(cmd))
+ round()
+})
+if(location.hash==='#study'||location.hash==='#guided')open()
+})()
+</script></body></html>
