@@ -89,7 +89,8 @@ function render(){
   const checking=mode==='check'
   const head=checking?intro('Which would you keep?','A blind check. One shape is personalised and one is random. Both use the same colour.'):intro('Which form do you prefer?',S.focus!=null?'Only the '+[...axes,'Finish'][S.focus].toLowerCase()+' changes in this pair.':'Pick a vessel from each of eight pairs to teach the model your taste.')
   const segments=Array.from({length:8},(_,j)=>'<span class="'+(j<progress?'done':j===progress?'next':'')+'"></span>').join('')
-  stage.innerHTML=head+'<div class="gallery swap">'+pair.map(tile).join('')+'</div>'+
+  const designAction = checking ? '' : '<button type="button" class="designLink" data-design>Describe a form</button>'
+  stage.innerHTML=head.replace('</div>',designAction+'</div>')+'<div class="gallery swap">'+pair.map(tile).join('')+'</div>'+
     '<div class="actions"><button data-do="undo" '+(!S.log.length?'disabled':'')+'>'+icon('undo')+'Undo</button>'+
     '<div class="progress"><div class="dash">'+segments+'</div><span aria-live="polite">'+(checking?'Blind check':'Choice '+(progress+1)+' of 8')+'</span></div>'+
     '<button data-do="skip">'+icon('skip')+'Skip'+(checking?'':' pair')+'</button></div>'+
@@ -119,6 +120,7 @@ function choose(vote){
 function editor(){
  return '<section class="editor"><div class="between"><h2>Refine your design</h2><button data-do="restore">'+icon('reset')+'Reset</button></div>'+
   '<p>Adjust the suggestion by hand. Your choices stay intact.</p>'+
+  '<button class="outlined" type="button" data-design>Describe a change</button>'+
   axes.map((label,j)=>'<label class="titleRow" for="v'+j+'">'+label+'<span>'+ends[j].join(' / ')+'</span></label><input id="v'+j+'" data-axis="'+j+'" type="range" min="0" max="100" value="'+Math.round(100*edited[j])+'">').join('')+
   '<div class="titleRow">Finish<span id="finish">'+colors[edited[5]][0]+'</span></div><div class="swatches">'+colors.map(([name],i)=>'<button data-do="color" data-n="'+i+'" aria-label="'+name+'" title="'+name+'" style="--color:'+shade(i)+'" aria-pressed="'+(i===edited[5])+'"></button>').join('')+'</div>'+
   '<div class="rows"><button class="primary" data-do="store">'+icon('heart')+'Save form</button><button class="outlined" data-do="log">Session data</button></div>'+
@@ -161,7 +163,7 @@ function help(){
  '<h3>Test and refine</h3><p>After eight choices, pick between the suggested form and a random shape in the same colour. Then adjust the design and download the geometry as an OBJ file.</p>'+
  '<h3>Research</h3><ul><li><a href="https://papers.nips.cc/paper/2007/hash/b6a1085a27ab7bff7550f8a3bd017df8-Abstract.html" target="_blank" rel="noopener">Active Preference Learning with Discrete Choice Data</a><small>Brochu et al. · NeurIPS 2007</small></li>'+
  '<li><a href="https://arxiv.org/abs/1112.5745" target="_blank" rel="noopener">Bayesian Active Learning for Classification and Preference Learning</a><small>Houlsby et al. · 2011</small></li></ul>'+
- '<p>'+(local?'This browser remembers your session and saved forms.':'Storage is unavailable here. Download your work before leaving.')+' No preference data is sent to a server.</p>'+
+ '<p>'+(local?'This browser remembers your session and saved forms.':'Storage is unavailable here. Download your work before leaving.')+' Votes stay here. In the online design tool, only a description you choose to send goes to DeepSeek via OrcaRouter.</p>'+
  '<div class="line sep"><button class="primary" data-do="close">Back to studio</button><button data-do="restart">Start over</button></div>')
 }
 function saved(){

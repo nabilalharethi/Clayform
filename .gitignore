@@ -1,2 +1,4 @@
 Clayform-study-*.json
 Clayform-session*.json
+.env
+.env.*
