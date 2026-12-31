@@ -160,7 +160,13 @@ function mount(canvas,form){
  const obs=new ResizeObserver(()=>update());obs.observe(canvas)
  return {change,moved(){return turned},release(){visible=false;cancelAnimationFrame(frame);obs.disconnect();fine=coarse=null}}
 }
-const api={geometry,obj,mount}
+// One snapshot per applied version, with the same renderer as the main view.
+function thumbnail(canvas,form){
+  canvas.width=108
+  canvas.height=120
+  raster(canvas.getContext('2d'),geometry(form,true),Clay.colors[form[5]][1],.04,.178)
+}
+const api={geometry,obj,mount,thumbnail}
 if(typeof module!=='undefined')module.exports=api
 else root.Pottery=api
 })(globalThis)

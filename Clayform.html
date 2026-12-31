@@ -247,6 +247,46 @@ input[type=range]:focus-visible{outline-offset:3px}
   .designActions{display:grid;grid-template-columns:1fr 1fr}
   .designActions button{border:1px solid var(--line)}
 }
+
+#panel:has(#designLab){width:min(1140px,96%)}
+#designLab{grid-template-columns:1.55fr minmax(330px,1fr)}
+#designLab .designPair .scene{height:clamp(195px,36vh,340px)}
+.featureLine{display:grid;grid-template-columns:1fr 54px;gap:12px;align-items:center;border-bottom:1px solid #e8e7e2;padding:3px 0}
+.featureLine .designLine{margin:0}
+.featureLine .holdFeature{font-size:.77rem;min-height:26px;padding:4px 8px;border:1px solid var(--line);color:#54554e}
+.featureLine .holdFeature[aria-pressed=true]{color:#fff;background:#363a35;border-color:#363a35}
+#whyEdits,#lastRevision{font-size:.82rem;line-height:1.5;color:var(--soft);overflow-wrap:anywhere}
+#lastRevision strong,#whyEdits strong{color:var(--ink);font-weight:500}
+#whyEdits:not(:empty){border-left:2px solid var(--a);margin:14px 0 0;padding-left:10px}
+#revisionHistory{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:.88rem}
+#revisionHistory .between{align-items:baseline}
+#revisionHistory .between span{font-size:.77rem;color:var(--soft)}
+#versionStrip{display:flex;position:relative;overflow-x:auto;gap:8px;margin:9px 0 10px;padding:3px 2px 6px}
+#versionStrip button{flex-shrink:0;display:grid;gap:1px;font-size:.75rem;min-width:72px;border:1px solid var(--line);border-radius:8px;padding:3px 6px 6px;background:#f3f2ee}
+#versionStrip button[aria-pressed=true]{border:1px solid var(--a);outline:1px solid var(--a);color:var(--a);background:#faf1ec}
+#versionStrip button:focus-visible{outline:2px solid #285cad}
+#versionStrip canvas{position:static;width:54px;height:60px;pointer-events:none}
+#lastRevision>p{margin:4px 0 7px;font-size:.91rem;color:var(--ink)}
+.followTools{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.followTools span{display:block;width:100%;font-size:.77rem;color:var(--soft)}
+.followTools button{font-size:.8rem;padding:6px 9px;border:1px solid #c7cbc7}
+.designActions button{padding:9px 12px}
+.designRight{min-width:0}
+@media(min-width:851px) and (max-height:830px){.designLeft{position:static}}
+@media(max-width:850px){
+  #designLab{grid-template-columns:1fr}
+  #designLab .designPair .scene{height:clamp(135px,41vw,260px)}
+  .designActions button{padding:8px;font-size:.81rem}
+  #revisionHistory{margin-top:8px;padding-top:9px}
+  #versionStrip{margin:6px 0}
+}
+@media(max-width:415px){
+  .designActions{grid-template-columns:1.1fr 1.25fr 1fr}
+  #keepDesign{grid-column:span 2}
+  .designActions button{padding:7px 4px}
+  .featureLine{gap:4px}
+  .featureLine .designLine{font-size:.8rem;gap:5px}
+}
 </style>
 
 </head><body>
@@ -513,7 +553,13 @@ function mount(canvas,form){
  const obs=new ResizeObserver(()=>update());obs.observe(canvas)
  return {change,moved(){return turned},release(){visible=false;cancelAnimationFrame(frame);obs.disconnect();fine=coarse=null}}
 }
-const api={geometry,obj,mount}
+// One snapshot per applied version, with the same renderer as the main view.
+function thumbnail(canvas,form){
+  canvas.width=108
+  canvas.height=120
+  raster(canvas.getContext('2d'),geometry(form,true),Clay.colors[form[5]][1],.04,.178)
+}
+const api={geometry,obj,mount,thumbnail}
 if(typeof module!=='undefined')module.exports=api
 else root.Pottery=api
 })(globalThis)
@@ -1117,6 +1163,99 @@ pilot.addEventListener('click',e=>{
 if(location.hash==='#study'||location.hash==='#guided')open()
 })()
 </script>
+<script>/* Applied revisions are a tree. Resolving a relative request uses the actual
+   change on the selected branch, after scaling, clipping and feature holds. */
+(function(root){
+  'use strict'
+  const C=typeof module==='undefined'?root.Clay:require('./model')
+  const finishes=C.colors.map(c=>c[0])
+  const names=[...C.axes,'Finish']
+  const direction=[['wider body','taller body'],['lower shoulder','higher shoulder'],
+    ['narrower opening','wider opening'],['softer fluting','finer fluting'],['less twist','more twist']]
+  const round=x=>Number((x*100).toFixed(2))
+  const clamp=x=>Math.min(1,Math.max(0,x))
+  const validForm=f=>Array.isArray(f)&&f.length===6&&f.slice(0,5).every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&Number.isInteger(f[5])&&!!finishes[f[5]]
+  function check(value,follow=false){
+    const {steps,finish}=value||{}
+    const allowed=x=>(Number.isInteger(x)&&Math.abs(x)<=3)||(follow&&['repeat','half','undo'].includes(x))
+    if(!value||Object.keys(value).length!==2||!Object.hasOwn(value,'steps')||!Object.hasOwn(value,'finish')||
+       !Array.isArray(steps)||steps.length!==5||!steps.every(allowed)||
+       !(finish===null||finishes.includes(finish)||(follow&&finish==='undo'))||(finish===null&&steps.every(x=>x===0)))
+      throw Error('Try a clearer description of the shape or glaze.')
+    return {steps:steps.slice(),finish}
+  }
+  function evaluate(current,previous,proposal,strength=100,include=Array(6).fill(true),locks=Array(6).fill(false)){
+    if(!validForm(current)||(previous&&!validForm(previous))||!Number.isInteger(strength)||strength<0||strength>150||
+      ![include,locks].every(a=>Array.isArray(a)&&a.length===6&&a.every(v=>typeof v==='boolean')))throw Error('Check the edit controls.')
+    const {steps,finish}=check(proposal,!!previous)
+    const form=current.slice(),reasons=[]
+    for(const [i,cmd] of [...steps,finish].entries()){
+      if(cmd===0||cmd===null)continue
+      const from=current[i],old=previous?.[i],delta=from-old
+      let target,why
+      if(i===5){
+        target=cmd==='undo'?old:finishes.indexOf(cmd)
+        why=cmd==='undo'?'restored the earlier glaze':'requested glaze'
+      }else if(typeof cmd==='number'){
+        target=from+cmd*.0012*strength
+        why=Math.abs(cmd)+' '+(Math.abs(cmd)===1?'step':'steps')+' at '+strength+'%'
+      }else{
+        const scale=strength/100
+        const requested=cmd==='repeat'?delta:cmd==='undo'?-delta:-delta/2
+        target=cmd==='undo'&&strength===100?old:from+requested*scale
+        why=({repeat:'repeat the previous change',undo:'reverse the previous change',half:'halve the previous change'})[cmd]
+        if(strength!==100)why+=' at '+strength+'%'
+      }
+      const clipped=i<5&&target!==clamp(target)
+      if(i<5)target=clamp(target)
+      let reason
+      if(locks[i])reason='held across edits'
+      else if(!include[i])reason='excluded from this preview'
+      else if(target===from){
+        reason=clipped?'already at the design limit':cmd==='undo'||cmd==='half'||cmd==='repeat'?'no previous change to adjust':i===5?'already selected':'strength is zero'
+      }else{
+        form[i]=target
+        const movement=i===5?finishes[from]+' → '+finishes[target]:direction[i][Number(target>from)]+' ('+round(from)+' → '+round(target)+')'
+        reason=movement+' · '+why+(clipped?' · limited to the design range':'')
+      }
+      reasons.push({axis:i,name:names[i],reason,changed:form[i]!==from})
+    }
+    return {form,reasons}
+  }
+  class Versions{
+    constructor(form){
+      if(!validForm(form))throw Error('Invalid form.')
+      this.entries=[{form:form.slice(),parent:null,text:'Starting form',source:'Studio',reasons:[]}]
+      this.selected=0
+      this.redo=[]
+    }
+    get active(){return this.entries[this.selected]}
+    get previous(){return this.entries[this.active.parent]?.form}
+    apply(plan,strength,include,locks,text,source){
+      const {form,reasons}=evaluate(this.active.form,this.previous,plan,strength,include,locks)
+      if(!reasons.some(r=>r.changed))throw Error('No changes to apply.')
+      this.entries.push({form,parent:this.selected,text,source,reasons})
+      this.select(this.entries.length-1)
+    }
+    select(id){
+      if(!Number.isInteger(id)||!this.entries[id])throw Error('Unknown revision.')
+      this.selected=id
+      this.redo=[]
+    }
+    back(){
+      if(this.active.parent===null)return
+      this.redo.push(this.selected)
+      this.selected=this.active.parent
+    }
+    forward(){
+      if(this.redo.length)this.selected=this.redo.pop()
+    }
+  }
+  const api={check,evaluate,Versions}
+  if(typeof module!=='undefined')module.exports=api
+  else root.ClayRevisions=api
+})(globalThis)
+</script>
 <script>/* A language request proposes relative edits. All geometry is made here. */
 (function(root){
   'use strict'
@@ -1127,28 +1266,15 @@ if(location.hash==='#study'||location.hash==='#guided')open()
     ['Wide bowl','A wide, low vessel with an open mouth and soft ribs.',[-3,-2,3,-2,0],null],
     ['Cobalt spiral','High shoulders, a strong twist and a deep blue glaze.',[0,2,0,0,3],'Cobalt']
   ]
-  function checked(value){
-    const {steps,finish}=value||{}
-    if(!value||Object.keys(value).length!==2||!Object.hasOwn(value,'steps')||!Object.hasOwn(value,'finish')||
-       !Array.isArray(steps)||steps.length!==5||!steps.every(x=>Number.isInteger(x)&&Math.abs(x)<=3)||
-       !(finish===null||finishes.includes(finish))||(finish===null&&steps.every(x=>x===0)))
-      throw Error('Try a clearer description of the shape or glaze.')
-    return {steps:steps.slice(),finish}
-  }
+  const revisions=typeof module==='undefined'?root.ClayRevisions:require('./revisions')
+  const checked=revisions.check
   function preview(base,plan,strength=100,include=Array(6).fill(true)){
-    const {steps,finish}=checked(plan)
-    if(!Number.isInteger(strength)||strength<0||strength>150||include.length!==6)throw Error('Check the edit controls.')
-    const result=base.slice()
-    steps.forEach((v,i)=>{
-      if(include[i]&&v)result[i]=Math.max(0,Math.min(1,base[i]+v*.0012*strength))
-    })
-    if(include[5]&&finish!==null)result[5]=finishes.indexOf(finish)
-    return result
+    return revisions.evaluate(base,null,plan,strength,include).form
   }
-  function requestBody(text){
+  function requestBody(text,follow=false){
     const prompt=text.trim()
     if(!prompt||prompt.length>240||/[\p{Cc}]/u.test(prompt))throw Error('Use 1–240 characters on one line.')
-    return {task:'clayform',prompt}
+    return {task:follow?'clayfollow':'clayform',prompt}
   }
   if(typeof module!=='undefined'){
     module.exports={checked,preview,requestBody,samples}
@@ -1160,23 +1286,31 @@ if(location.hash==='#study'||location.hash==='#guided')open()
     if(stage.hidden||panel.open)return
     const inEditor=mode==='edit'
     let base=inEditor?edited.slice():[.52,.46,.54,.42,.3,0]
-    const undoStack=[]
+    const versions=new revisions.Versions(base)
+    const holds=Array(6).fill(false)
     const names=[...C.axes,'Finish']
     const tiles=['Current','Preview'].map((name,i)=>`<div class="tile">
       <div class="scene"><canvas tabindex="0" aria-label="${name} vessel. Drag or use arrow keys to rotate."></canvas></div>
       <div class="designCaption">${name}<span id="glaze${i}"></span></div></div>`).join('')
     const examples=samples.map(([label],i)=>`<button type="button" class="outlined" data-sample="${i}">${label}</button>`).join('')
-    const changes=names.map((name,i)=>`<label class="designLine"><input type="checkbox" checked id="use${i}">${name}<span id="change${i}"></span></label>`).join('')
+    const changes=names.map((name,i)=>`<div class="featureLine"><label class="designLine"><input type="checkbox" checked id="use${i}">${name}<span id="change${i}"></span></label>
+        <button type="button" class="holdFeature" aria-pressed="false" aria-label="Hold ${name.toLowerCase()} across edits" id="hold${i}">Hold</button></div>`).join('')
     popup('Describe a form',`<section id="designLab">
       <div class="designLeft">
         <div class="designPair">${tiles}</div>
         <div class="designActions">
           <button type="button" class="primary" id="keepDesign">Apply preview</button>
           <button type="button" id="undoDesign" disabled>Undo</button>
+          <button type="button" id="redoDesign" disabled>Redo</button>
           <button type="button" id="saveDesign">Save form</button>
           <button type="button" id="meshDesign">OBJ</button>
         </div>
         <p id="designNote" role="status"></p>
+        <section id="revisionHistory" aria-label="Design history" hidden>
+          <div class="between"><strong>Versions</strong><span>Choose a version to continue from it</span></div>
+          <div id="versionStrip"></div>
+          <div id="lastRevision"></div>
+        </section>
       </div>
       <div class="designRight">
         <label for="designText">What would you change?</label>
@@ -1184,27 +1318,87 @@ if(location.hash==='#study'||location.hash==='#guided')open()
         ${hosted?`<div class="designSend">
           <button type="button" class="primary" id="sendDesign">Send to DeepSeek</button>
           <button type="button" id="cancelDesign" hidden>Cancel</button></div>
-          <p>Only your description goes through this site to OrcaRouter. Keep private details out. Your votes, designs and study data stay here.</p>`:
+          <p>Only the current text goes to DeepSeek via OrcaRouter. History and votes stay here. Leave private details out.</p>`:
           `<p>Examples work offline. <a href="https://www.nabil.se/research/clayform/index.html#design" target="_blank" rel="noopener noreferrer">Use your own words online</a></p>`}
+        <div class="followTools" id="followTools" hidden>
+          <span>Refine the last edit on this device</span>
+          <button type="button" data-relative="half">Half as much</button>
+          <button type="button" data-relative="repeat">Repeat</button>
+          <button type="button" data-relative="undo">Reverse</button>
+        </div>
         <div id="briefStatus" role="status"></div>
         <div class="designExamples"><span>Offline examples</span>${examples}</div>
         <div class="designOptions">
           <strong id="planSource"></strong>
           <label class="designLine" for="editStrength">Shape strength<output id="strengthText"></output></label>
           <input id="editStrength" type="range" min="0" max="150" step="5" value="100">
-          <p>Uncheck any change to keep the current value.</p>${changes}
+          <p>Uncheck once to skip a change. Hold a feature to protect it across edits.</p>${changes}
+          <div id="whyEdits" aria-live="polite"></div>
         </div>
       </div>
     </section>`)
     const lab=byId('designLab'),field=byId('designText'),strength=byId('editStrength')
     const status=byId('briefStatus'),note=byId('designNote')
     const masks=names.map((_,i)=>byId('use'+i))
+    const holdButtons=names.map((_,i)=>byId('hold'+i))
+    const strip=byId('versionStrip')
     const [before,after]=Array.from(lab.querySelectorAll('canvas'),el=>Pottery.mount(el,base))
     thumbs.push(before,after)
     let plan=null,draft=base.slice(),pending
-    const label=(v,i)=>i===5?finishes[v]:Math.round(v*100)
+    const label=(v,i)=>i===5?finishes[v]:Number((v*100).toFixed(2))
+    function writeReasons(el,reasons){
+      el.replaceChildren()
+      for(const row of reasons){
+        const line=document.createElement('div')
+        const term=document.createElement('strong')
+        term.textContent=row.name+' · '
+        line.append(term,row.reason)
+        el.append(line)
+      }
+    }
+    function drawHistory(){
+      const entry=versions.active
+      const hasParent=entry.parent!==null
+      byId('revisionHistory').hidden=versions.entries.length<2
+      byId('followTools').hidden=!hasParent
+      field.placeholder=hasParent?'Halve the last change to the opening and add a little twist.':'A taller vessel with a wider opening'
+      if(versions.entries.length<2)return
+      for(let j=strip.children.length;j<versions.entries.length;j++){
+        const step=versions.entries[j]
+        const button=document.createElement('button')
+        button.type='button'
+        const thumbnail=document.createElement('canvas')
+        thumbnail.setAttribute('aria-hidden','true')
+        Pottery.thumbnail(thumbnail,step.form)
+        const caption=step.parent===null?'Start':'V'+j
+        button.append(thumbnail,caption)
+        button.title=step.text
+        button.setAttribute('aria-label',caption+' · '+step.text)
+        button.onclick=()=>{
+          if(j===versions.selected)return
+          cancel()
+          versions.select(j)
+          displayVersion('Selected '+caption+'. New edits start here.')
+        }
+        strip.append(button)
+      }
+      Array.from(strip.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===versions.selected)))
+      const active=strip.children[versions.selected]
+      strip.scrollLeft=active.offsetLeft-strip.offsetLeft-strip.clientWidth/2+active.clientWidth/2
+      const last=byId('lastRevision')
+      const head=document.createElement('strong'),description=document.createElement('div')
+      head.textContent=hasParent?'V'+versions.selected+' from '+(entry.parent?'V'+entry.parent:'Start')+' · '+entry.source:entry.text
+      last.replaceChildren(head)
+      if(hasParent){
+        const text=document.createElement('p')
+        text.textContent=entry.text
+        writeReasons(description,entry.reasons)
+        last.append(text,description)
+      }
+    }
     function paint(fast=false){
-      draft=plan?preview(base,plan,+strength.value,masks.map(el=>el.checked)):base.slice()
+      const assessment=plan?revisions.evaluate(base,versions.previous,plan,+strength.value,masks.map(el=>el.checked),holds):null
+      draft=assessment?.form||base.slice()
       after.change(draft,fast)
       byId('glaze0').textContent=finishes[base[5]]
       byId('glaze1').textContent=finishes[draft[5]]
@@ -1212,12 +1406,15 @@ if(location.hash==='#study'||location.hash==='#guided')open()
       strength.disabled=!plan
       masks.forEach((box,i)=>{
         const touched=plan && (i===5?plan.finish!==null:plan.steps[i]!==0)
-        box.disabled=!touched
+        box.disabled=!touched||holds[i]
+        holdButtons[i].textContent=holds[i]?'Held':'Hold'
+        holdButtons[i].setAttribute('aria-pressed',String(holds[i]))
         byId('change'+i).textContent=base[i]===draft[i]?label(base[i],i):label(base[i],i)+' → '+label(draft[i],i)
       })
+      writeReasons(byId('whyEdits'),assessment?.reasons||[])
       byId('keepDesign').disabled=eq(base,draft)||!!pending
-      byId('undoDesign').disabled=!undoStack.length||!!pending
-      // Only a committed design can be saved or exported.
+      byId('undoDesign').disabled=versions.active.parent===null||!!pending
+      byId('redoDesign').disabled=!versions.redo.length||!!pending
       byId('saveDesign').disabled=byId('meshDesign').disabled=!eq(base,draft)||!!pending
     }
     function show(p,source){
@@ -1250,23 +1447,43 @@ if(location.hash==='#study'||location.hash==='#guided')open()
       note.textContent=''
       show(null,'Waiting for a proposal')
     }
+    holdButtons.forEach((button,j)=>button.onclick=()=>{
+      holds[j]=!holds[j]
+      paint()
+    })
+    lab.querySelectorAll('[data-relative]').forEach(button=>button.onclick=()=>{
+      if(!versions.previous)return
+      cancel()
+      const command=button.dataset.relative
+      const steps=base.slice(0,5).map((v,i)=>v===versions.previous[i]?0:command)
+      const finish=command==='undo' && base[5]!==versions.previous[5]?'undo':null
+      if(steps.every(v=>!v)&&finish===null){
+        show(null,'Current form')
+        status.textContent='The last edit only changed the finish. Try Reverse.'
+        return
+      }
+      field.value=button.textContent+' · previous edit'
+      show({steps,finish},'Local adjustment')
+    })
     masks.forEach(box=>box.onchange=()=>paint())
     strength.oninput=()=>paint(true)
     strength.onchange=()=>paint()
-    function commit(form,message){
-      base=form.slice()
+    function displayVersion(message){
+      base=versions.active.form.slice()
       if(inEditor){S.custom=base.slice();render()}
+      field.value=''
       before.change(base)
       show(null,'Current form')
       status.textContent=''
       note.textContent=message
+      drawHistory()
     }
     byId('keepDesign').onclick=()=>{
-      undoStack.push(base.slice())
-      if(undoStack.length>30)undoStack.shift()
-      commit(draft,inEditor?'Applied to the editor. Your votes are unchanged.':'Applied here. Save the form to keep it in your collection.')
+      versions.apply(plan,+strength.value,masks.map(el=>el.checked),holds,field.value.trim(),byId('planSource').textContent)
+      displayVersion(inEditor?'Applied to the editor. Your votes are unchanged.':'Applied. Save a form to keep it after closing this window.')
     }
-    byId('undoDesign').onclick=()=>{if(undoStack.length)commit(undoStack.pop(),'Last edit undone.')}
+    byId('undoDesign').onclick=()=>{versions.back();displayVersion('Previous version selected.')}
+    byId('redoDesign').onclick=()=>{versions.forward();displayVersion('Edit restored.')}
     byId('meshDesign').onclick=()=>download('Clayform-'+title(base)+'.obj',Pottery.obj(base),'text/plain')
     byId('saveDesign').onclick=()=>{
       toggle(base,true)
@@ -1277,7 +1494,7 @@ if(location.hash==='#study'||location.hash==='#guided')open()
       byId('sendDesign').onclick=async()=>{
         cancel()
         let body
-        try{body=requestBody(field.value)}catch(e){status.textContent=e.message;return}
+        try{body=requestBody(field.value,!!versions.previous)}catch(e){status.textContent=e.message;return}
         const controller=new AbortController()
         pending=controller
         byId('sendDesign').disabled=true
@@ -1290,11 +1507,11 @@ if(location.hash==='#study'||location.hash==='#guided')open()
             headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
             credentials:'omit',mode:'same-origin',redirect:'error'})
           if(!response.ok)throw Error(String(response.status))
-          const data=checked(await response.json())
+          const data=checked(await response.json(),!!versions.previous)
           if(pending!==controller||!panel.open||!lab.isConnected)return
           cancel()
           show(data,'DeepSeek · suggested edits')
-          status.textContent=eq(base,draft)?'These features are already at the requested limits.':'Review the changes before applying.'
+          status.textContent=eq(base,draft)?'No change. Check held features and the previous version.':'Review the changes before applying.'
         }catch(e){
           if(pending!==controller||!panel.open||!lab.isConnected)return
           cancel()
@@ -1307,12 +1524,14 @@ if(location.hash==='#study'||location.hash==='#guided')open()
     }
     panel.addEventListener('close',()=>{
       pending?.abort()
+      lab.remove()
       if(location.hash==='#design')window.history.replaceState(null,'',location.href.split('#')[0])
     },{once:true})
     if(inEditor){
       note.textContent='Starting from your current editor settings.'
       show(null,'Current form')
     }else sample(0)
+    drawHistory()
   }
   document.addEventListener('click',event=>{if(event.target.closest('[data-design]'))design()})
   function follow(){
