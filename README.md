@@ -22,9 +22,19 @@ The local collection and current session are kept in browser storage when availa
 
 **Apply preview** commits the changes. **Undo** backs out one edit. Save the result to your collection or export an OBJ. When opened from the editor, applying a preview updates your manual design. When opened directly, the tool starts with a reference vessel. The three labelled offline examples are fixed presets.
 
+### Refine a design over several turns
+
+1. Open [Describe a form](https://www.nabil.se/research/clayform/index.html#design). Apply the **Tall jade** example. The opening changes from 54 to 30 on the design scale.
+2. Select **Hold** beside Finish. Try “Halve the last change to the opening, keep the color and add a little twist.” The proposed opening should move halfway back to 42. Check the preview and explanation before applying it.
+3. Select an earlier thumbnail and make another edit. You can compare versions, start a different branch and follow its parent with **Undo**. **Redo** retraces an undo until you select a different path. Saving a form preserves its geometry and glaze. Closing the window clears the revision history and holds.
+
+Each version records the request, its starting point and the actual changes. Explanations use the controls and the geometry settings. They identify held features, skipped edits and changes clipped at the limit. The numbers are normalized design controls on a scale of 0–100. They are not physical dimensions.
+
+**Half as much**, **Repeat** and **Reverse** also work offline. At 100% strength, the first two act on the preceding shape changes. Reverse also restores the earlier glaze unless held. A hold protects a feature from a new proposal. Selecting an existing version always restores that version in full.
+
 ### How it works
 
-The same five controls govern the mesh, preference model and suggested edits. DeepSeek proposes an integer step from −3 to +3 per axis and an optional finish. A step at 100% changes the normalized coordinate by 0.12. The browser clips each coordinate to the range 0–1, preserves excluded features and generates both meshes locally. Moving the slider always recomputes from the same starting form.
+The same five controls govern the mesh, preference model and suggested edits. DeepSeek proposes an integer step from −3 to +3 per axis and an optional finish. For follow-ups it can return a relative instruction for individual features. The browser resolves each against the actual difference from the selected version’s parent after exclusions, scaling and clipping. A step at 100% changes the normalized coordinate by 0.12. The browser clips each coordinate to the range 0–1, preserves excluded features and generates both meshes locally. Moving the slider always recomputes from the same starting form.
 
 Only a description you choose to send goes through the site to DeepSeek via OrcaRouter. Leave personal information out. The model receives no saved pieces, votes, study records or mesh files. The two-round pilot does not use this assistant. The effect of these language controls has not been evaluated with participants.
 
@@ -49,7 +59,7 @@ The proposal minimises posterior expected loss under this model by using the wei
 Use Node.js 22 or later. The reference run used Node.js 24. No package installation is required.
 
 ```sh
-node --test tests/check.js tests/study.js tests/design.js
+node --test tests/check.js tests/study.js tests/design.js tests/revisions.js
 node experiments/compare.js
 ```
 
@@ -115,6 +125,7 @@ After changing files in `dist/`, run `node experiments/build.js` and open `Clayf
 - `dist/model.js` implements preference inference, information gain, controlled comparisons and deterministic replay.
 - `dist/pottery.js` builds an outer surface, rolled rim, inner wall and base, then renders a depth-buffered mesh on Canvas. The OBJ is geometry only, Y-up, with nominal height 180 mm. Inspect scale, thickness and intersections before fabrication. No physical print has been tested.
 - `dist/studio.js` implements the comparison flow, corrections, blind check, editor and local export.
+- `dist/revisions.js` resolves relative edits, records the applied version tree and explains each decision.
 - `dist/design.js` checks proposed edits, presents the two meshes and lets the user accept individual changes.
 - `dist/study.js` defines the pilot and session replay. `dist/pilot.js` handles consent, comparisons and local review.
 - `experiments/` contains the simulation, audit and recorded results. The tests also check the orientation of shared edges on an example OBJ.
