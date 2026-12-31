@@ -2,11 +2,11 @@
 
 An interactive design experiment in which a person teaches a Bayesian preference model what they like about ceramic vessels. Each choice changes what the system asks next. The person can challenge the estimate, isolate a feature and reshape the result.
 
-[Open the studio](https://www.nabil.se/research/clayform/index.html) · [Compare two methods](https://www.nabil.se/research/clayform/index.html#study) · [Try manual controls](https://www.nabil.se/research/clayform/index.html#guided)
+[Describe a form](https://www.nabil.se/research/clayform/index.html#design) · [Open the studio](https://www.nabil.se/research/clayform/index.html) · [Compare two methods](https://www.nabil.se/research/clayform/index.html#study) · [Try manual controls](https://www.nabil.se/research/clayform/index.html#guided)
 
 ## Try it in two minutes
 
-Open the standalone `Clayform.html` for a quick demo. To work on the source, open `dist/index.html` in a recent browser or serve the contents of `dist/` on a static host. There is no build step, external API, account or model download. Drag the vessel to rotate it. The left and right keys also rotate a focused canvas.
+Open the standalone `Clayform.html` for a quick demo. To work on the source, open `dist/index.html` in a recent browser or serve the contents of `dist/` on a static host. The studio, offline examples and study run in the browser without an account or model download. Drag the vessel to rotate it. The left and right keys also rotate a focused canvas.
 
 1. Choose between the terracotta and cobalt forms with A or B. Open **Model** and look at the estimates. There is very little evidence after a single choice.
 2. Select **Opening**. Both alternatives now share every other parameter. Pick a mouth width. Explore a few more pairs.
@@ -15,6 +15,20 @@ Open the standalone `Clayform.html` for a quick demo. To work on the source, ope
 5. Adjust five sliders and six finishes. Save a piece, export an OBJ mesh or download your session as JSON.
 
 The local collection and current session are kept in browser storage when available. They stay on the device until cleared. Visiting another origin will create a separate collection. The study record can reveal preferences. Export and share it deliberately.
+
+## Design with words
+
+[Open Describe a form](https://www.nabil.se/research/clayform/index.html#design) and try “Make it taller with a narrower opening and a jade glaze.” Choose **Send to DeepSeek** to translate the description into proposed edits. Rotating either vessel lets you inspect the shoulder and opening. Uncheck **Finish** to keep the original colour, then move **Shape strength** to compare subtle and pronounced changes.
+
+**Apply preview** commits the changes. **Undo** backs out one edit. Save the result to your collection or export an OBJ. When opened from the editor, applying a preview updates your manual design. When opened directly, the tool starts with a reference vessel. The three labelled offline examples are fixed presets.
+
+### How it works
+
+The same five controls govern the mesh, preference model and suggested edits. DeepSeek proposes an integer step from −3 to +3 per axis and an optional finish. A step at 100% changes the normalized coordinate by 0.12. The browser clips each coordinate to the range 0–1, preserves excluded features and generates both meshes locally. Moving the slider always recomputes from the same starting form.
+
+Only a description you choose to send goes through the site to DeepSeek via OrcaRouter. Leave personal information out. The model receives no saved pieces, votes, study records or mesh files. The two-round pilot does not use this assistant. The effect of these language controls has not been evaluated with participants.
+
+The hosted edition opts in with `data-planner="deepseek"` on the root element and a same-origin [server handler](https://github.com/nabilalharethi/portfolio/blob/main/src/lib/research-ai.server.ts) at `/api/research/ai`. Credentials stay on the server. An unavailable service leaves offline examples usable.
 
 ## Research question
 
@@ -35,7 +49,7 @@ The proposal minimises posterior expected loss under this model by using the wei
 Use Node.js 22 or later. The reference run used Node.js 24. No package installation is required.
 
 ```sh
-node --test tests/check.js tests/study.js
+node --test tests/check.js tests/study.js tests/design.js
 node experiments/compare.js
 ```
 
@@ -101,6 +115,7 @@ After changing files in `dist/`, run `node experiments/build.js` and open `Clayf
 - `dist/model.js` implements preference inference, information gain, controlled comparisons and deterministic replay.
 - `dist/pottery.js` builds an outer surface, rolled rim, inner wall and base, then renders a depth-buffered mesh on Canvas. The OBJ is geometry only, Y-up, with nominal height 180 mm. Inspect scale, thickness and intersections before fabrication. No physical print has been tested.
 - `dist/studio.js` implements the comparison flow, corrections, blind check, editor and local export.
+- `dist/design.js` checks proposed edits, presents the two meshes and lets the user accept individual changes.
 - `dist/study.js` defines the pilot and session replay. `dist/pilot.js` handles consent, comparisons and local review.
 - `experiments/` contains the simulation, audit and recorded results. The tests also check the orientation of shared edges on an example OBJ.
 

@@ -1,0 +1,38 @@
+#panel:has(#designLab){width:min(1090px,96%);max-height:94dvh}
+#designLab [hidden]{display:none!important}
+#designLab{display:grid;grid-template-columns:1.55fr 1fr;gap:26px}
+#designLab>*{min-width:0}
+.designLink{color:var(--a);font-weight:600;display:flex;margin:9px auto 0;padding:5px 13px}
+.designPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.designPair .scene{margin:0;height:clamp(230px,30vw,356px)}
+.designCaption{display:flex;justify-content:space-between;font-size:.92rem;padding:0 16px 16px;flex-wrap:wrap;gap:4px}
+.designCaption span{color:var(--soft)}
+.designActions,.designSend,.designExamples{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:12px}
+.designActions button,.designSend button{min-height:40px;padding:10px 14px;font-size:.88rem}
+.designExamples>span{display:block;width:100%;font-size:.77rem;color:var(--soft)}
+.designExamples button{padding:6px 9px;font-size:.8rem}
+#designLab p,#briefStatus{font-size:.845rem;line-height:1.39;margin:8px 0}
+#briefStatus{color:var(--a)}
+.designRight>label,.designOptions strong{font-size:.925rem;font-weight:600}
+#designText{display:block;margin:6px 0 0;padding:9px 12px;color:var(--ink);font:inherit;font-size:1rem;border:1px solid #c7c7c3;border-radius:8px;background:white;resize:vertical;width:100%;line-height:1.35;min-height:64px}
+#designText:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.designOptions{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+.designLine{display:flex;align-items:center;gap:8px;font-size:.86rem;min-height:28px;cursor:pointer}
+.designLine:first-of-type{margin-top:6px}
+.designLine input{width:16px;height:16px;accent-color:var(--a);margin:0}
+.designLine span,.designLine output{margin-left:auto;font-variant-numeric:tabular-nums}
+.designLine input:checked~span{color:var(--a);font-weight:600}
+#editStrength{width:100%;margin:1px 0 0;accent-color:var(--a)}
+@media(max-width:850px){
+  #designLab{grid-template-columns:1fr;gap:10px}
+  #panel:has(#designLab) #body{padding:16px}
+  .designPair .scene{height:clamp(155px,40vw,260px)}
+  .designCaption{padding:0 10px 10px;font-size:.8rem}
+  .designActions button{padding:8px 10px;font-size:.81rem;min-height:36px}
+  .designPair .tile{border-radius:14px}
+}
+@media(min-width:851px){.designLeft{align-self:start;position:sticky;top:10px}}
+@media(max-width:415px){
+  .designActions{display:grid;grid-template-columns:1fr 1fr}
+  .designActions button{border:1px solid var(--line)}
+}
