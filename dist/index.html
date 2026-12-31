@@ -5,12 +5,17 @@
 <meta name="description" content="Teach a preference model your taste in ceramics, then shape and export a custom 3D vessel.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="studio.css">
-<script defer src="model.js"></script><script defer src="pottery.js"></script><script defer src="studio.js"></script>
+<link rel="stylesheet" href="pilot.css">
+<script defer src="model.js"></script><script defer src="pottery.js"></script><script defer src="study.js"></script><script defer src="studio.js"></script><script defer src="pilot.js"></script>
 </head><body>
 <header><div class="top">
 <a class="brand" href="./index.html" aria-label="Clayform home"><img alt="" src="icon.svg">Clayform</a>
-<nav><button data-do="help" aria-label="How it works"><i data-i="book"></i><span>How it works</span></button><button data-do="model" aria-label="Model"><i data-i="wave"></i><span>Model</span></button><button class="savedbtn" data-do="saved" aria-label="Saved forms"><i data-i="heart"></i><span>Saved</span><b id="num">0</b></button></nav>
+<nav><button type="button" id="startStudy">Study</button><button data-do="help" aria-label="How it works"><i data-i="book"></i><span>How it works</span></button><button data-do="model" aria-label="Model"><i data-i="wave"></i><span>Model</span></button><button class="savedbtn" data-do="saved" aria-label="Saved forms"><i data-i="heart"></i><span>Saved</span><b id="num">0</b></button></nav>
 </div></header>
 <main id="stage"></main><div id="status" role="status" aria-live="polite"></div>
+<div id="pilot" hidden>
+<div class="top"><div class="brand">Clayform</div><button data-study="leave" class="outlined">Leave study</button></div>
+<main id="pilotContent"></main>
+</div>
 <dialog id="panel" aria-labelledby="modalName"><div id="body"></div></dialog>
 </body></html>

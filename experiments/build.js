@@ -1,0 +1,12 @@
+// Make a portable copy of the exact studio and study without network requests.
+const fs=require('node:fs')
+const path=require('node:path')
+const read=name=>fs.readFileSync(path.join(__dirname,'../dist',name),'utf8')
+const result=read('index.html')
+ .replace('href="icon.svg"',()=>'href="data:image/svg+xml;base64,'+Buffer.from(read('icon.svg')).toString('base64')+'"')
+ .replace(/<link rel="stylesheet" href="([\w.]+)">/g,(_,name)=>'<style>'+read(name)+'</style>')
+ .replace(/<script defer src="([\w.]+)"><\/script>/g,'')
+ .replace('</body>',()=>['model.js','pottery.js','study.js','studio.js','pilot.js'].map(name=>'<script>'+read(name)+'</script>').join('\n')+'</body>')
+ .replace('src="icon.svg"',()=>'src="data:image/svg+xml;base64,'+Buffer.from(read('icon.svg')).toString('base64')+'"')
+ .replace('href="./index.html"','href="#"')
+fs.writeFileSync(path.join(__dirname,'../Clayform.html'),result)
